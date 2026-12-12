@@ -231,6 +231,7 @@ details[open]{padding-bottom:16px!important}
 #rDel{background:transparent;color:var(--r);border:1px solid var(--r);flex:none;padding:0 14px}#rDel.arm{background:var(--r);color:#fff}.msg:empty{display:none}
 [hidden]{display:none!important}
 footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
+.fl{display:block;text-wrap:balance}
 </style>
 <section class="wrap"><details id="edit"><summary>루틴 편집</summary>
 <div id="rlist"></div>
@@ -254,7 +255,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </form>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-d</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고,<br>안 한 날에도 불이 깎이지 않아요.<span class="fl">같은 패스코드를 입력한 기기끼리 기록이 이어져요.</span><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-f</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
