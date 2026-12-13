@@ -60,6 +60,19 @@ h1{font-size:clamp(32px,8vw,48px)}
 <div class="bar"><b id="barFill"></b></div>
 <div class="status" id="status">불러오는 중…</div>
 </div></header>
+<style>
+.notice{position:relative;max-width:688px;margin:14px auto 0;background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:14px 48px 14px 18px}
+@media (min-width:1000px){.notice{max-width:1148px}}
+.notice h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;font-size:19px;margin:0 0 6px}
+.notice ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.notice p{margin:10px 0 0;font-family:Jua,"Gowun Dodum",sans-serif;font-size:17px}
+.notice .x{position:absolute;top:6px;right:6px;width:40px;min-height:40px;padding:0;background:transparent;font-size:22px;color:var(--sub)}
+.noticeWrap{padding:0 16px}
+</style>
+<div class="noticeWrap"><div class="notice" id="notice" role="status" hidden><button type="button" class="x" id="noticeX" aria-label="안내 닫기">×</button>
+<h3>새로 바뀐 점</h3>
+<ul><li>루틴과 할 일을 꾹 누르면 순서를 바꿀 수 있어요.</li><li>월간 기록과 주간 리포트에 화살표가 생겼어요. 지난달, 지난주 기록도 볼 수 있어요.</li></ul>
+<p>오늘 하루도 화이팅!</p></div></div>
 
 <style>
 .week{display:flex;align-items:center;gap:4px;padding:14px 16px}
@@ -268,7 +281,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-r</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-t</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -374,7 +387,7 @@ function render(){
   if(!loaded)st='불러오는 중…';
   else if(I.rest)st='쉬어가는 날이에요. 내일 다시 해요!';
   else if(pre(sel))st='기록은 '+md(EPOCH)+'부터 시작해요.';
-  else if(!I.list.length)st=routines.length?'이날은 정해진 루틴이 없어요.':'아래 루틴 편집에서 첫 루틴을 만들어 보세요.';
+  else if(!I.list.length)st=routines.length?'이날은 정해진 루틴이 없어요.':'아래 새 루틴 만들기에서 첫 루틴을 만들어 보세요.';
   else if(!I.n)st='오늘은 주간 루틴만 있어요. 하고 싶은 걸 골라 체크해요!';
   else st=I.done+' / '+I.n+' 완료 · '+({g:'초록불! 잘하고 있어요',y:'노란불, 조금만 더!',r:'빨간불이었던 날'}[I.c]||'첫 루틴을 체크해 보세요');
   $('status').textContent=st;
@@ -395,7 +408,7 @@ function render(){
     const right=rec?`<span class="ck tm">${tm[r.id]!=null?esc(show(r,tm[r.id])):'기록하기'}</span>`:r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():r.goal?(()=>{const wc=weekCount(r,sel);return `<span class="ck wk${wc>=r.goal?' full':''}">${wc}/${r.goal}</span>`})():r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():`<span class="ck">${on?'✓':''}</span>`;
     let h=`<button type="button" class="item${on?' done':''}" data-id="${esc(r.id)}" aria-pressed="${on}"${rec?` aria-expanded="${openT===r.id}"`:''}><span class="em">${emo(r.emoji||'🌱',30)}</span><span class="t"><span class="nm">${esc(r.name)}</span>${memo?`<span class="memo">${memo}</span>`:''}</span>${right}</button>`;
     if(rec&&openT===r.id)h+=`<div class="tedit">${f==='time'?`<select id="tH" aria-label="시간">${opts(25,tH,'H')}</select><select id="tM" aria-label="분">${opts(60,tM,'M')}</select>`:`<input id="nV" inputmode="decimal" autocomplete="off" aria-label="기록할 숫자" value="${esc(nV)}"><span>${esc(r.unit||'')}</span>`}<button type="button" class="sv" data-ts="${esc(r.id)}">저장</button><button type="button" data-tc="${esc(r.id)}">지우기</button></div>`;
-    return h}).join(''):(loaded&&!routines.length?`<div class="empty">아직 루틴이 없어요.<br>맨 아래 루틴 편집에서 직접 만들거나, 예시로 시작해 보세요.<div class="rowbtn" style="justify-content:center"><button type="button" data-starter>예시 루틴으로 시작하기</button></div></div>`:`<div class="empty">${pre(sel)?'기록은 '+md(EPOCH)+'부터 시작해요':loaded?'이날은 루틴이 없어요':'불러오는 중…'}</div>`);
+    return h}).join(''):(loaded&&!routines.length?`<div class="empty">아직 루틴이 없어요.<br>아래 새 루틴 만들기에서 직접 만들거나, 예시로 시작해 보세요.<div class="rowbtn" style="justify-content:center"><button type="button" data-starter>예시 루틴으로 시작하기</button></div></div>`:`<div class="empty">${pre(sel)?'기록은 '+md(EPOCH)+'부터 시작해요':loaded?'이날은 루틴이 없어요':'불러오는 중…'}</div>`);
   const rb=$('restBtn');rb.hidden=pre(sel)||sel>today;{const hd=(I.l.done||[]).length>0||Object.keys(vals(I.l)).length>0,h=$('restHint');rb.disabled=!I.rest&&hd;h.textContent=I.rest?'루틴을 체크하려면 휴식 취소를 눌러 주세요. 할 일은 쉬는 날에도 체크할 수 있어요.':hd?'체크한 루틴이 있는 날은 쉬어갈 수 없어요.':'';h.hidden=rb.hidden||!h.textContent;$('list').classList.toggle('resting',I.rest)}rb.classList.toggle('on',I.rest);rb.textContent=I.rest?'휴식 취소':(isT?'오늘은 쉬어갈래요':'이날은 쉬었어요');
 
   const sk=key(sel),ts=todos.filter(t=>tdate(t)===sk).sort((a,b)=>(a.order||0)-(b.order||0));
@@ -481,7 +494,14 @@ $('prevW').addEventListener('click',()=>{sel=addDays(sel,-7);if(sel<E0)sel=new D
 $('nextW').addEventListener('click',()=>{sel=addDays(sel,7);openT=null;render()});
 // 월간 기록 화살표: 그 달로 옮겨요 (이번 달이면 오늘, 아니면 1일)
 function goMonth(d){const y=sel.getFullYear(),m=sel.getMonth()+d,f=new Date(y,m,1);let t=f.getFullYear()===today.getFullYear()&&f.getMonth()===today.getMonth()?new Date(today):f;if(t<E0)t=new Date(E0);sel=t;openT=null;render()}
-$('prevM').addEventListener('click',()=>goMonth(-1));$('nextM').addEventListener('click',()=>goMonth(1));
+$('prevM').addEventListener('click',()=>goMonth(-1));
+// 1회성 안내: × 누르면 이 기기에서는 다시 안 떠요
+// 닫은 기록은 패스코드(계정)에 저장돼서, 같은 패스코드를 쓰는 다른 기기에서도 다시 안 떠요
+const NK='notice_1213r';let noticeSeen='';
+function updNotice(){let loc=false;try{loc=localStorage.getItem(NK)==='1'}catch(_){}
+  if(noticeSeen===NK&&!loc){try{localStorage.setItem(NK,'1')}catch(_){}loc=true}
+  $('notice').hidden=!(loaded&&code&&!loc&&noticeSeen!==NK)}
+$('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',()=>goMonth(1));
 // 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
 for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()});
 $('list').addEventListener('change',e=>{if(e.target.id==='tH')tH=+e.target.value;if(e.target.id==='tM')tM=+e.target.value});
@@ -646,12 +666,12 @@ async function pull(){
   try{const d=await call('load',code);if(pending||drag)return;
     setEpoch(d.start);
     if(d.rk!==curRk){ckey=await mkKey(d.rk);curRk=d.rk}
-    const R=[],T=[],L={};
+    const R=[],T=[],L={};let NS='';
     for(const [coll,id,s] of d.rows||[]){let o;try{o=await dec(s)}catch(e){continue}
-      if(coll==='log')L[id]=o;else if(coll==='routines')R.push({id,...o});else if(coll==='todos')T.push({id,...o})}
+      if(coll==='log')L[id]=o;else if(coll==='routines')R.push({id,...o});else if(coll==='todos')T.push({id,...o});else if(coll==='meta'&&id==='notice')NS=(o&&o.seen)||''}
     if(pending)return;
-    routines=R;todos=T;logs=L;loaded=true;
-    $('title').dataset.name=d.name||'';render()}
+    routines=R;todos=T;logs=L;loaded=true;noticeSeen=NS;
+    $('title').dataset.name=d.name||'';render();updNotice()}
   catch(e){if(/AUTH|NORK/.test(String(e&&e.message||e))){ls.set('');code='';showGate('패스코드가 바뀌었거나 삭제됐어요. 다시 입력해 주세요.')}else $('status').textContent='불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
 }
 function showGate(msg){$('gate').hidden=false;$('gMsg').textContent=msg||'';setTimeout(()=>$('gIn').focus(),50)}
