@@ -81,6 +81,9 @@ section.wrap~section.wrap{margin-top:28px}
 @media (min-width:1000px){.colR{margin-top:0}}
 h2{font-size:24px;margin-bottom:18px}
 .list{display:grid;gap:10px}
+#list .item,#todos .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.item.lift{position:relative;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.18);border-color:var(--pink);transition:box-shadow .15s}
+.sorting .item:not(.lift){transition:transform .15s}
 .item{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;width:100%;text-align:start;min-height:72px}
 .item .em{font-size:28px;width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--off);transition:transform .2s,background .2s;line-height:1;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;overflow:hidden}
 .emi{display:block;width:30px;height:30px}.remo .emi{width:26px;height:26px;margin:0 auto}
@@ -168,9 +171,12 @@ details#repBox{background:transparent;border:0;padding:0!important;border-radius
 .cv{font-family:Jua;font-size:16px}
 </style>
 </div><div class="colR">
-<section class="wrap"><details id="repBox"><summary><span id="repTitle">주간 리포트</span></summary><div class="rep" id="rep"></div></details></section>
+<section class="wrap"><details id="repBox"><summary><span id="repTitle">주간 리포트</span><span class="mnav"><button type="button" class="nav" id="prevR" aria-label="이전 주 리포트">‹</button><button type="button" class="nav" id="nextR" aria-label="다음 주 리포트">›</button></span></summary><div class="rep" id="rep"></div></details></section>
 
 <style>
+#repTitle{white-space:nowrap}#repTitle .rdt{font-size:17px;color:var(--sub);margin-left:4px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}.mhead h2{margin:0}
+.mnav{display:flex;gap:2px;margin-left:auto;flex:none}.mnav .nav{min-width:40px;min-height:40px;font-family:"Gowun Dodum",system-ui,sans-serif}.mnav .nav:disabled{opacity:.25;cursor:default}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-size:13px;color:var(--sub)}
 .stat b{font-family:Jua;font-weight:400;font-size:28px;display:block;color:var(--ink)}
@@ -180,7 +186,7 @@ details#repBox{background:transparent;border:0;padding:0!important;border-radius
 .cal button{background:transparent;padding:4px 0;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;font-size:14px}
 .cal button.sel{background:var(--card);box-shadow:0 0 0 2px var(--ink) inset}
 </style>
-<section class="wrap"><h2 id="monTitle">이번 달</h2><div class="stats" id="stats"></div><div class="cal" id="cal"></div></section>
+<section class="wrap"><div class="mhead"><h2 id="monTitle">이번 달</h2><span class="mnav"><button type="button" class="nav" id="prevM" aria-label="이전 달">‹</button><button type="button" class="nav" id="nextM" aria-label="다음 달">›</button></span></div><div class="stats" id="stats"></div><div class="cal" id="cal"></div></section>
 </div></main>
 
 <style>
@@ -262,7 +268,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-p</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-r</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -356,6 +362,7 @@ function save(path,data){
 const opts=(n,v,suf)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${pad(i)}${suf}</option>`).join('');
 
 function render(){
+  if(drag)return;
   const I=info(sel),isT=same(sel,today);
   $('dateLbl').textContent=(sel.getMonth()+1)+'월 '+sel.getDate()+'일 '+DN[sel.getDay()]+'요일';
   $('title').textContent=isT?'오늘의 루틴':(sel<today?'그날의 루틴':'예정된 루틴');
@@ -396,7 +403,7 @@ function render(){
   const ae2=document.activeElement;if(!(editT&&ae2&&ae2.closest&&ae2.closest('.tedit2')))$('todos').innerHTML=ts.length?ts.map(t=>editT===t.id?`<div class="item todo tedit2"><textarea id="eT" rows="1" aria-label="할 일 내용">${esc(eT)}</textarea><input id="eD" type="date" value="${esc(eD)}" min="${EPOCH}" aria-label="날짜"><div class="r1"><button type="button" class="tdel" data-dt="${esc(t.id)}">삭제</button><button type="button" data-tc2>취소</button><button type="button" class="pri" data-ts2="${esc(t.id)}">저장</button></div></div>`:`<div class="item todo${t.done?' done':''}"><button type="button" class="tx" data-t="${esc(t.id)}" aria-pressed="${!!t.done}"><span class="ck">${t.done?'✓':''}</span><span class="txt">${esc(t.text)}</span></button><button type="button" class="del" data-et="${esc(t.id)}">수정</button></div>`).join(''):`<div class="empty">${pre(sel)?'기록은 '+md(EPOCH)+'부터 시작해요':'이날 할 일이 없어요'}</div>`;
 
   const y=sel.getFullYear(),m=sel.getMonth(),first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();
-  $('monTitle').textContent=(m+1)+'월 기록';
+  $('monTitle').textContent=(y!==today.getFullYear()?y+'년 ':'')+(m+1)+'월 기록';$('prevM').disabled=y*12+m<=E0.getFullYear()*12+E0.getMonth();
   let g=0,sum=0,cnt=0;
   for(let i=1;i<=n;i++){const d=new Date(y,m,i);if(d>today)break;const f=info(d);if(f.c==='g')g++;if(!f.rest&&(f.n&&d<today||(same(d,today)&&f.done))){sum+=f.p;cnt++}}
   let streak=0,d=new Date(today);if(info(d).c!=='g'&&info(d).c!=='rest')d=addDays(d,-1);
@@ -424,7 +431,7 @@ const short=(r,v)=>fmtOf(r)==='time'?Math.floor(v/60)+':'+pad(v%60):String(Math.
 function report(){
   const ks=weekKeys(sel),ds=ks.map(k=>{const [a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)});
   const pks=weekKeys(addDays(sel,-7));
-  $('repTitle').textContent='주간 리포트 · '+md(ks[0])+'–'+md(ks[6]);
+  $('repTitle').innerHTML='주간 리포트 <small class="rdt">'+md(ks[0])+'–'+md(ks[6])+'</small>';$('prevR').disabled=ks[0]<=EPOCH;
   const live=routines.filter(r=>ks.some(k=>k>=EPOCH&&active(r,k))).sort((a,b)=>(a.order||0)-(b.order||0));
   const recs=live.filter(isRec),chks=live.filter(r=>!isRec(r));
   const xl=`<div class="xl">${ds.map(d=>`<span${same(d,today)?' class="td"':''}>${DN[d.getDay()]}</span>`).join('')}</div>`;
@@ -472,6 +479,11 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b
 $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){goKey(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})}});
 $('prevW').addEventListener('click',()=>{sel=addDays(sel,-7);if(sel<E0)sel=new Date(E0);openT=null;render()});
 $('nextW').addEventListener('click',()=>{sel=addDays(sel,7);openT=null;render()});
+// 월간 기록 화살표: 그 달로 옮겨요 (이번 달이면 오늘, 아니면 1일)
+function goMonth(d){const y=sel.getFullYear(),m=sel.getMonth()+d,f=new Date(y,m,1);let t=f.getFullYear()===today.getFullYear()&&f.getMonth()===today.getMonth()?new Date(today):f;if(t<E0)t=new Date(E0);sel=t;openT=null;render()}
+$('prevM').addEventListener('click',()=>goMonth(-1));$('nextM').addEventListener('click',()=>goMonth(1));
+// 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
+for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()});
 $('list').addEventListener('change',e=>{if(e.target.id==='tH')tH=+e.target.value;if(e.target.id==='tM')tM=+e.target.value});
 $('list').addEventListener('input',e=>{if(e.target.id==='nV')nV=e.target.value});
 $('list').addEventListener('keydown',e=>{if(e.target.id==='nV'&&e.key==='Enter'){e.preventDefault();e.target.closest('.tedit').querySelector('.sv').click()}});
@@ -504,6 +516,42 @@ $('todos').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),dl=
 const fit=el=>{el.style.height='auto';el.style.height=el.scrollHeight+4+'px'};
 $('todoIn').addEventListener('focus',()=>{if(editT){editT=null;render()}});
 $('todoForm').addEventListener('submit',e=>{e.preventDefault();editT=null;const v=$('todoIn').value.trim();if(!v)return;const id='t'+Date.now(),o={text:v,done:false,order:Date.now(),date:key(sel)};todos.push({id,...o});$('todoIn').value='';render();save('todos/'+id,o)});
+// 꾹 눌러서 순서 바꾸기 (루틴·할 일). 0.45초 누르고 있으면 들려요
+let drag=null,dragSkipClick=false;
+function dragStart(box,el,y){
+  if(box.querySelector('.tedit,.tedit2'))return;
+  const items=[...box.children].filter(x=>x.classList.contains('item'));if(items.length<2)return;
+  drag={box,el,y0:y,top0:el.offsetTop,moved:false};el.classList.add('lift');box.classList.add('sorting');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+}
+function dragMove(y){if(!drag)return;const {box,el}=drag;drag.moved=true;
+  const items=[...box.children].filter(x=>x.classList.contains('item')&&x!==el);
+  const mid=drag.top0+(y-drag.y0)+el.offsetHeight/2;
+  let before=null;for(const it of items){if(mid<it.offsetTop+it.offsetHeight/2){before=it;break}}
+  if(before){if(el.nextElementSibling!==before)box.insertBefore(el,before)}else if(box.lastElementChild!==el)box.appendChild(el);
+  el.style.transform='translateY('+((y-drag.y0)-(el.offsetTop-drag.top0))+'px)'}
+function dragEnd(){if(!drag)return;const {box,el}=drag;drag=null;el.classList.remove('lift');box.classList.remove('sorting');el.style.transform='';dragSkipClick=true;setTimeout(()=>{dragSkipClick=false},400);
+  const isT=box.id==='todos',ids=[...box.children].map(x=>isT?(x.querySelector('[data-t]')||{}).dataset?.t:x.dataset.id).filter(Boolean);
+  const arr=isT?todos:routines,objs=ids.map(id=>arr.find(z=>z.id===id)).filter(Boolean);
+  const slots=objs.map(o=>o.order||0).sort((a,b)=>a-b);for(let i=1;i<slots.length;i++)if(slots[i]<=slots[i-1])slots[i]=slots[i-1]+1;
+  objs.forEach((o,i)=>{if(o.order===slots[i])return;o.order=slots[i];
+    if(isT)save('todos/'+o.id,{text:o.text,done:!!o.done,order:o.order,date:tdate(o)});else{const {id,...r}=o;save('routines/'+id,r)}});
+  render()}
+for(const box of [$('list'),$('todos')]){
+  let timer=null,sx=0,sy=0;
+  const itemOf=t=>{const el=t.closest('.item');return el&&el.parentNode===box&&!el.classList.contains('tedit2')?el:null};
+  const kOf=el=>box.id==='todos'?(el.querySelector('[data-t]')||{dataset:{}}).dataset.t:el.dataset.id;
+  const begin=(t,x,y)=>{const el=itemOf(t);if(!el)return;const k=kOf(el);if(!k)return;sx=x;sy=y;clearTimeout(timer);
+    timer=setTimeout(()=>{timer=null;const cur=[...box.children].find(c=>c.classList.contains('item')&&kOf(c)===k);if(cur)dragStart(box,cur,sy)},450)};
+  const move=(x,y,e)=>{if(timer&&Math.hypot(x-sx,y-sy)>8){clearTimeout(timer);timer=null}if(drag&&drag.box===box){if(e.cancelable)e.preventDefault();dragMove(y)}};
+  const end=()=>{clearTimeout(timer);timer=null;if(drag&&drag.box===box)dragEnd()};
+  box.addEventListener('touchstart',e=>{if(e.touches.length===1)begin(e.target,e.touches[0].pageX,e.touches[0].pageY)},{passive:true});
+  box.addEventListener('touchmove',e=>move(e.touches[0].pageX,e.touches[0].pageY,e),{passive:false});
+  box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
+  box.addEventListener('mousedown',e=>{if(e.button===0)begin(e.target,e.pageX,e.pageY)});
+  document.addEventListener('mousemove',e=>move(e.pageX,e.pageY,e));document.addEventListener('mouseup',end);
+  box.addEventListener('click',e=>{if(dragSkipClick){e.stopPropagation();e.preventDefault()}},true);
+  box.addEventListener('contextmenu',e=>{if(drag||timer)e.preventDefault()});
+}
 $('kindSeg').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){F.kind=b.dataset.kind;renderForm()}});
 $('fmtSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fmt]');if(b){F.fmt=b.dataset.fmt;renderForm()}});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){F.mode=b.dataset.mode;renderForm()}});
@@ -594,8 +642,8 @@ let code='',pending=0;
 const ls={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
 const call=(fn,...a)=>{const u=(window.ROUTINE_API_URL||'').trim();if(!/^https:\/\/script\.google\.com\//.test(u))return Promise.reject(new Error('NOURL'));return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a})}).then(r=>r.json()).then(j=>{if(!j||!j.ok)throw new Error(j&&j.error||'ERR');return j.data})};
 async function pull(){
-  if(!code||pending||openT)return;
-  try{const d=await call('load',code);if(pending)return;
+  if(!code||pending||openT||drag)return;
+  try{const d=await call('load',code);if(pending||drag)return;
     setEpoch(d.start);
     if(d.rk!==curRk){ckey=await mkKey(d.rk);curRk=d.rk}
     const R=[],T=[],L={};
