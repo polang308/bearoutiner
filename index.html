@@ -262,7 +262,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-n</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-p</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -618,6 +618,15 @@ setInterval(()=>{if(document.visibilityState==='visible')pull()},60000);
 const dayCheck=()=>{const n=new Date();n.setHours(0,0,0,0);if(n>today){const wasT=same(sel,today);today=n;if(wasT)sel=new Date(today);render()}};
 setInterval(()=>{if(document.visibilityState==='visible')dayCheck()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
+// 새 버전 확인: 앱을 열 때마다(화면에 다시 보일 때마다) 한 번씩만 확인해요. 백그라운드에서는 안 돌아요
+let updBusy=false;
+function checkUpd(){if(updBusy)return;updBusy=true;const now=Date.now();
+  const cur=(document.querySelector('footer').textContent.match(/앱 버전 ([\w.-]+)/)||[])[1];if(!cur)return;
+  fetch('./index.html?cb='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{updBusy=false;const m=t.match(/앱 버전 ([\w.-]+)/);if(!m||m[1]===cur)return;
+    const ae=document.activeElement;if(F.id||(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))return;
+    try{if(sessionStorage.getItem('upd')===m[1])return;sessionStorage.setItem('upd',m[1])}catch(_){}
+    location.replace('./?v='+encodeURIComponent(m[1]))}).catch(()=>{updBusy=false})}
+checkUpd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpd()});
 code=ls.get();
 if(code)pull();else showGate('');
 $('resetBtn').addEventListener('click',()=>{$('resetDlg').hidden=false;$('resetNo').focus()});
