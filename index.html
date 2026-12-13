@@ -78,7 +78,8 @@ h1{font-size:clamp(32px,8vw,48px)}
 <style>
 .week{display:flex;align-items:center;gap:4px;padding:14px 16px}
 .days{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.days button{background:transparent;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;border-radius:14px;font-size:13px}
+.days button{background:transparent;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;border-radius:14px;font-size:13px;line-height:1.2}
+.days button>span{line-height:1.2}
 .days button.sel{background:var(--card);box-shadow:0 0 0 2px var(--ink) inset}
 .days button.today .n{color:var(--pink)}
 .days .n{font-family:Jua;font-size:18px}
@@ -282,7 +283,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-b</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-c</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
