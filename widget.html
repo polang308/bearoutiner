@@ -40,7 +40,7 @@ const now=new Date(),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(n
 $('date').textContent=(now.getMonth()+1)+'월 '+now.getDate()+'일 '+DN[now.getDay()]+'요일';
 const code=decodeURIComponent((location.hash||'').slice(1)).trim();
 // 줄 수 기준: 안 한 것 위에서부터, 그다음 아래쪽 완료 항목 순서로 넣다가 4줄을 넘으면 멈춰요
-const MAXL=4;
+const MAXL=5;
 function fit(box,list,rowH){
   const idx=list.map((x,i)=>({x,i})),order=idx.filter(o=>!o.x.d).concat(idx.filter(o=>o.x.d).reverse());
   const LH=parseFloat(getComputedStyle(box).lineHeight)||17;let shown=[];
@@ -59,7 +59,7 @@ async function run(){
   if(!code){msg('위젯 주소 끝에 #패스코드를 붙여 주세요.');return}
   if(!/^https:\/\/script\.google\.com\//.test(u)){msg('config.js에 연결 주소가 없어요.');return}
   let j;try{j=await (await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'getSummary',args:[code]})})).json()}catch(e){msg('연결하지 못했어요.');return}
-  if(!j||!j.ok){msg(/AUTH/.test(j&&j.error)?'패스코드를 확인해 주세요.':'연결하지 못했어요.');return}
+  if(!j||!j.ok){const er=String(j&&j.error||'');msg(/AUTH/.test(er)?'패스코드를 확인해 주세요.':/BAD/.test(er)?'구글 스크립트를 새 버전으로 배포해 주세요.':'연결하지 못했어요. ('+er+')');return}
   const day=j.data?(JSON.parse(j.data).days||{})[today]:null;
   if(!day){msg('앱을 한 번 열면 오늘 루틴이 보여요.');return}
   $('dot').style.background=day.rest?'var(--rest)':({g:'var(--g)',y:'var(--y)',r:'var(--r)'}[day.c]||'var(--off)');
