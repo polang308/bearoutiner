@@ -254,7 +254,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </form>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-h</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-j</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -407,7 +407,7 @@ function render(){
     return `<div class="ritem"><span class="remo">${emo(r.emoji||'🌱',26)}</span><span class="t">${esc(r.name)}<small>${meta}</small></span><button type="button" class="del" data-er="${esc(r.id)}">수정</button></div>`};
   $('rlist').innerHTML=(act.length?act.map(row).join(''):'<p style="color:var(--sub)">진행 중인 루틴이 없어요.</p>')+
     `<details class="ended" id="endedBox"${endedOpen?' open':''}><summary>종료된 루틴 ${ended.length}개</summary>${endedOpen?`<p class="eh">${ended.length?'종료일을 늘리거나 지우면 다시 진행 중으로 돌아와요.':'종료일이 지난 루틴이 여기에 모여요. 아직 없어요.'}</p>${ended.map(row).join('')}`:''}</details>`;
-  report();renderForm();
+  report();renderForm();queueSum();
 }
 
 const aggOf=r=>r.agg||(fmtOf(r)==='time'?'sum':/kg|㎏|키로|lb|%|cm|bpm|℃|°|체중|몸무게|체지방|근육|허리|혈압|기분|컨디션/i.test((r.unit||'')+' '+r.name)?'trend':'sum');
@@ -542,6 +542,19 @@ async function mkKey(rk){const base=await crypto.subtle.importKey('raw',TE.encod
 async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ckey,TE.encode(JSON.stringify(o))));
   const u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);return 'v1:'+b64(u)}
 async function dec(s){const u=unb64(String(s).slice(3));return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},ckey,u.slice(12))))}
+let sumTimer=null,lastSum='';
+function buildSummary(){
+  const days={};
+  for(let i=0;i<3;i++){const d=addDays(today,i),k=key(d);if(k<EPOCH)continue;const I=info(d),dn=I.l.done||[],vv=vals(I.l);
+    const rs=I.list.map(r=>{const on=dn.includes(r.id);let s='';
+      if(r.kind==='count'){const c=vv[r.id]||0,t=r.times||1;s=c+'/'+t}
+      else if(isRec(r)){s=vv[r.id]!=null?show(r,vv[r.id]):'기록하기'}
+      else if(r.goal){s=weekCount(r,d)+'/'+r.goal}
+      return {e:r.emoji||'🌱',n:String(r.name||'').slice(0,24),s,d:on}});
+    const ts=todos.filter(t=>tdate(t)===k).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,12).map(t=>({n:String(t.text||'').slice(0,24),d:!!t.done}));
+    days[k]={c:I.c,rest:!!I.rest,done:I.done,n:I.n,r:rs.slice(0,12),t:ts}}
+  let out=JSON.stringify({v:1,at:Date.now(),days});if(out.length>8000){const k0=Object.keys(days)[0];out=JSON.stringify({v:1,at:Date.now(),days:k0?{[k0]:days[k0]}:{}})}return out}
+function queueSum(){try{if(!code||!loaded)return}catch(_){return}clearTimeout(sumTimer);sumTimer=setTimeout(()=>{try{const s=buildSummary(),cmp=s.replace(/"at":\d+,/,'');if(cmp===lastSum)return;lastSum=cmp;call('putSummary',code,s).catch(()=>{lastSum=''})}catch(e){}},1500)}
 const KEY='routine_passcode';
 let code='',pending=0;
 const ls={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
