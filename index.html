@@ -281,7 +281,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-t</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-u</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -494,16 +494,18 @@ $('prevW').addEventListener('click',()=>{sel=addDays(sel,-7);if(sel<E0)sel=new D
 $('nextW').addEventListener('click',()=>{sel=addDays(sel,7);openT=null;render()});
 // 월간 기록 화살표: 그 달로 옮겨요 (이번 달이면 오늘, 아니면 1일)
 function goMonth(d){const y=sel.getFullYear(),m=sel.getMonth()+d,f=new Date(y,m,1);let t=f.getFullYear()===today.getFullYear()&&f.getMonth()===today.getMonth()?new Date(today):f;if(t<E0)t=new Date(E0);sel=t;openT=null;render()}
-$('prevM').addEventListener('click',()=>goMonth(-1));
+// 화살표를 눌러 위쪽 내용 길이가 바뀌어도, 누른 화살표가 화면의 같은 자리에 있게 해요
+function keepPos(el,fn){const t=el.getBoundingClientRect().top;fn();const d=el.getBoundingClientRect().top-t;if(d)window.scrollTo(0,window.scrollY+d)}
+$('prevM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(-1)));
 // 1회성 안내: × 누르면 이 기기에서는 다시 안 떠요
 // 닫은 기록은 패스코드(계정)에 저장돼서, 같은 패스코드를 쓰는 다른 기기에서도 다시 안 떠요
 const NK='notice_1213r';let noticeSeen='';
 function updNotice(){let loc=false;try{loc=localStorage.getItem(NK)==='1'}catch(_){}
   if(noticeSeen===NK&&!loc){try{localStorage.setItem(NK,'1')}catch(_){}loc=true}
   $('notice').hidden=!(loaded&&code&&!loc&&noticeSeen!==NK)}
-$('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',()=>goMonth(1));
+$('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(1)));
 // 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
-for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()});
+for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();keepPos(e.currentTarget,()=>{sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()})});
 $('list').addEventListener('change',e=>{if(e.target.id==='tH')tH=+e.target.value;if(e.target.id==='tM')tM=+e.target.value});
 $('list').addEventListener('input',e=>{if(e.target.id==='nV')nV=e.target.value});
 $('list').addEventListener('keydown',e=>{if(e.target.id==='nV'&&e.key==='Enter'){e.preventDefault();e.target.closest('.tedit').querySelector('.sv').click()}});
