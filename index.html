@@ -218,6 +218,12 @@ details[open]{padding-bottom:16px!important}
 .ended .ritem{opacity:.75}
 
 .fh{font-size:20px;margin-top:6px}
+#newBtn{width:100%;min-height:52px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-family:Jua,"Gowun Dodum",sans-serif;font-size:20px}
+#newBtn[aria-expanded=true]{border-color:var(--pink)}
+#newBody{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
+#newBody #rForm{margin-top:0}
+#rlist #rForm{margin:4px -10px 12px;padding:12px 8px;border:2px solid var(--pink);border-radius:16px}
+.ritem.editing{border-bottom:0}.ritem.editing .del{display:none}
 .lab{font-size:14px;color:var(--sub);margin-bottom:-4px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--off);padding:4px;border-radius:16px}
 .seg button{background:transparent;min-height:40px}
@@ -232,8 +238,7 @@ details[open]{padding-bottom:16px!important}
 [hidden]{display:none!important}
 footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </style>
-<section class="wrap"><details id="edit"><summary>루틴 편집</summary>
-<div id="rlist"></div>
+<section class="wrap"><button type="button" id="newBtn" aria-expanded="false">＋ 새 루틴 만들기</button><div id="newBody" hidden>
 <form id="rForm">
 <h3 class="jua fh" id="fTitle">새 루틴 만들기</h3>
 <div class="r1"><input id="rEm" placeholder="🌱" aria-label="이모지" maxlength="16" autocomplete="off"><input id="rName" placeholder="루틴 이름" aria-label="루틴 이름" autocomplete="off"></div>
@@ -252,9 +257,12 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div class="msg" id="fMsg"></div>
 <div class="r1"><button type="button" id="rDel" hidden>삭제</button><button class="pri" id="rSubmit">루틴 추가</button><button type="button" id="rCancel" hidden>취소</button></div>
 </form>
+</div></section>
+<section class="wrap"><details id="edit"><summary>루틴 편집</summary>
+<div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-k</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-n</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -405,9 +413,10 @@ function render(){
     const per=r.start&&r.end?md(r.start)+'~'+md(r.end):r.start?md(r.start)+'부터':r.end?md(r.end)+'까지':'';
     const meta=[rep,r.kind==='count'?'하루 '+(r.times||1)+'번':isRec(r)?(fmtOf(r)==='time'?'시간 기록':'숫자 기록'+(r.unit?'('+r.unit+')':'')):'',per,r.memo].filter(Boolean).map(esc).join(' · ');
     return `<div class="ritem"><span class="remo">${emo(r.emoji||'🌱',26)}</span><span class="t">${esc(r.name)}<small>${meta}</small></span><button type="button" class="del" data-er="${esc(r.id)}">수정</button></div>`};
+  const fm=$('rForm'),fae=document.activeElement,keep=fm.contains(fae)?[fae,fae.selectionStart,fae.selectionEnd]:null;if($('rlist').contains(fm))$('newBody').appendChild(fm);
   $('rlist').innerHTML=(act.length?act.map(row).join(''):'<p style="color:var(--sub)">진행 중인 루틴이 없어요.</p>')+
     `<details class="ended" id="endedBox"${endedOpen?' open':''}><summary>종료된 루틴 ${ended.length}개</summary>${endedOpen?`<p class="eh">${ended.length?'종료일을 늘리거나 지우면 다시 진행 중으로 돌아와요.':'종료일이 지난 루틴이 여기에 모여요. 아직 없어요.'}</p>${ended.map(row).join('')}`:''}</details>`;
-  report();renderForm();queueSum();
+  report();renderForm();if(keep&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{if(keep[1]!=null)keep[0].setSelectionRange(keep[1],keep[2])}catch(_){}}queueSum();
 }
 
 const aggOf=r=>r.agg||(fmtOf(r)==='time'?'sum':/kg|㎏|키로|lb|%|cm|bpm|℃|°|체중|몸무게|체지방|근육|허리|혈압|기분|컨디션/i.test((r.unit||'')+' '+r.name)?'trend':'sum');
@@ -452,7 +461,7 @@ function renderForm(){
   $('dtog').hidden=F.mode!=='days';$('step').hidden=F.mode!=='goal';
   $('dtog').innerHTML=[1,2,3,4,5,6,0].map(x=>`<button type="button" data-dd="${x}" aria-pressed="${F.days.includes(x)}">${DN[x]}</button>`).join('');
   $('gVal').textContent='주 '+F.goal+'회';
-  $('fTitle').textContent=F.id?'루틴 수정하기':'새 루틴 만들기';
+  $('fTitle').textContent='루틴 수정하기';$('fTitle').hidden=!F.id;placeForm();
   $('rSubmit').textContent=F.id?'수정 저장':'루틴 추가';
   $('rCancel').hidden=!F.id;$('rDel').hidden=!F.id;$('rDel').textContent=F.delArm?'한 번 더 누르면 삭제':'삭제';$('rDel').classList.toggle('arm',!!F.delArm);
 }
@@ -502,6 +511,14 @@ $('dtog').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(
 $('cstep').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){F.times=Math.min(30,Math.max(1,F.times+(+b.dataset.c)));renderForm()}});
 $('step').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){F.goal=Math.min(7,Math.max(1,F.goal+(+b.dataset.g)));renderForm()}});
 $('rCancel').addEventListener('click',resetForm);
+// 새 루틴은 '새 루틴 만들기' 칸에서, 수정은 그 루틴 바로 아래에서 열려요
+function placeForm(){const f=$('rForm'),L=$('rlist');for(const x of L.querySelectorAll('.ritem.editing'))x.classList.remove('editing');
+  if(F.id){const b=L.querySelector('[data-er="'+CSS.escape(F.id)+'"]'),it=b&&b.closest('.ritem');if(it){it.classList.add('editing');if(it.nextElementSibling!==f)it.after(f)}else if(L.firstElementChild!==f)L.prepend(f)}
+  else if(f.parentNode!==$('newBody'))$('newBody').appendChild(f)}
+function showNew(on){$('newBody').hidden=!on;$('newBtn').setAttribute('aria-expanded',on)}
+$('newBtn').addEventListener('click',()=>{const on=$('newBody').hidden;if(on&&F.id)endEdit();showNew(on)});
+// 새 루틴 칸이 열려 있을 때 다른 버튼을 누르면 닫혀요 (써 둔 내용은 남아 있어요)
+document.addEventListener('click',e=>{if($('newBody').hidden)return;const t=e.target.closest('button,summary,a,[data-id]');if(!t||t.id==='newBtn'||$('newBody').contains(t))return;showNew(false)},true);
 $('rDel').addEventListener('click',()=>{if(!F.id)return;if(!F.delArm){F.delArm=true;renderForm();return}const id=F.id;routines=routines.filter(r=>r.id!==id);resetForm();render();save('routines/'+id,null);$('status').textContent='루틴을 삭제했어요.'});
 try{if(localStorage.getItem('repOpen')==='1')$('repBox').open=true}catch(_){}
 $('repBox').addEventListener('toggle',()=>{try{localStorage.setItem('repOpen',$('repBox').open?'1':'0')}catch(_){}});
@@ -511,31 +528,43 @@ const emSegs=v=>{try{return[...new Intl.Segmenter('ko',{granularity:'grapheme'})
 const isEm=g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(g);
 function emFix(){const el=$('rEm'),v=el.value;if(!v)return;const em=emSegs(v).filter(isEm),last=em.length?em[em.length-1]:'';if(v!==last){el.value=last;$('fMsg').textContent=last?'':'이모지만 넣을 수 있어요.'}else if($('fMsg').textContent==='이모지만 넣을 수 있어요.')$('fMsg').textContent=''}
 $('rEm').addEventListener('input',e=>{if(e.isComposing)return;emFix()});$('rEm').addEventListener('compositionend',()=>setTimeout(emFix,0));
-$('rlist').addEventListener('toggle',e=>{if(e.target.id==='endedBox'&&endedOpen!==e.target.open){endedOpen=e.target.open;render()}},true);
-$('edit').addEventListener('toggle',()=>{if(!$('edit').open&&endedOpen){endedOpen=false;render()}});
+$('rlist').addEventListener('toggle',e=>{if(e.target.id==='endedBox'&&endedOpen!==e.target.open){endedOpen=e.target.open;if(F.id)endEdit();else render()}},true);
+$('edit').addEventListener('toggle',()=>{if(!$('edit').open){const w=endedOpen;endedOpen=false;if(F.id)endEdit();else if(w)render()}});
 $('rep').addEventListener('click',e=>{const b=e.target.closest('[data-agg]');if(!b)return;const r=routines.find(x=>x.id===b.dataset.agg);if(!r)return;const {id,...o}=r;o.agg=aggOf(r)==='sum'?'trend':'sum';r.agg=o.agg;render();save('routines/'+id,o)});
 $('rlist').addEventListener('click',e=>{
   const dr=e.target.closest('[data-dr]'),er=e.target.closest('[data-er]');
   if(dr){const id=dr.dataset.dr;routines=routines.filter(r=>r.id!==id);if(F.id===id)resetForm();render();save('routines/'+id,null)}
-  else if(er){const r=routines.find(x=>x.id===er.dataset.er);if(!r)return;
+  else if(er){const eid=er.dataset.er;if(F.id&&F.id!==eid)endEdit();const r=routines.find(x=>x.id===eid);if(!r)return;
     $('rUnit').value=r.unit||'';
     F={id:r.id,kind:isRec(r)?'record':r.kind==='count'?'count':'check',times:r.times||6,fmt:fmtOf(r),mode:r.goal?'goal':'days',days:[...(r.days||[0,1,2,3,4,5,6])],goal:r.goal||3,order:r.order};
     $('rEm').value=r.emoji||'';$('rName').value=r.name||'';$('rMemo').value=r.memo||'';$('rStart').value=r.start||'';$('rEnd').value=r.end||'';$('fMsg').textContent='';
-    renderForm();$('rForm').scrollIntoView({behavior:'smooth',block:'start'})}});
-$('rForm').addEventListener('submit',e=>{e.preventDefault();
+    showNew(false);renderForm();const it=document.querySelector('#rlist [data-er="'+CSS.escape(eid)+'"]');if(it)it.closest('.ritem').scrollIntoView({behavior:'smooth',block:'start'})}});
+// 루틴 저장 (auto: 다른 곳을 눌러 수정이 끝날 때, 써 둔 그대로 저장해요)
+const FORM_KEYS=['name','emoji','memo','kind','days','order','times','fmt','unit','goal','start','end'];
+const stable=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
+function saveForm(auto){
   const name=$('rName').value.trim(),start=$('rStart').value,end=$('rEnd').value;
-  if(!name){$('fMsg').textContent='루틴 이름을 적어 주세요.';return}
-  {emFix();const ev=$('rEm').value.trim();if(ev&&!(emSegs(ev).length===1&&isEm(ev))){$('fMsg').textContent='이모지는 하나만 넣을 수 있어요.';$('rEm').focus();return}}
-  if(F.mode==='days'&&!F.days.length){$('fMsg').textContent='요일을 하나 이상 골라 주세요.';return}
-  if(start&&end&&end<start){$('fMsg').textContent='종료일이 시작일보다 빨라요.';return}
-  const id=F.id||'r'+Date.now();
+  const bad=(m,el)=>{if(auto){resetForm();render();$('status').textContent='수정 내용에 빠진 칸이 있어서 반영하지 않았어요.'}else{$('fMsg').textContent=m;if(el)el.focus()}return false};
+  if(!name)return bad('루틴 이름을 적어 주세요.');
+  emFix();{const ev=$('rEm').value.trim();if(ev&&!(emSegs(ev).length===1&&isEm(ev)))return bad('이모지는 하나만 넣을 수 있어요.',$('rEm'))}
+  if(F.mode==='days'&&!F.days.length)return bad('요일을 하나 이상 골라 주세요.');
+  if(start&&end&&end<start)return bad('종료일이 시작일보다 빨라요.');
+  const id=F.id||'r'+Date.now(),old=F.id?routines.find(r=>r.id===F.id):null;
   const o={name,emoji:$('rEm').value.trim()||'🌱',memo:$('rMemo').value.trim(),kind:F.kind,days:F.mode==='days'?[...F.days].sort():[0,1,2,3,4,5,6],order:F.order||Date.now()};
   if(F.kind==='count')o.times=F.times;
   if(F.kind==='record'){o.fmt=F.fmt;if(F.fmt==='num'){const u=$('rUnit').value.trim();if(u)o.unit=u}}
   if(F.mode==='goal')o.goal=F.goal;
-  o.start=start||(F.id?(routines.find(r=>r.id===F.id)||{}).start:'')||key(today);if(o.start<EPOCH)o.start=EPOCH;if(end)o.end=end;
+  o.start=start||(old||{}).start||key(today);if(o.start<EPOCH)o.start=EPOCH;if(end)o.end=end;
+  if(old)for(const k in old)if(k!=='id'&&!FORM_KEYS.includes(k)&&!(k in o))o[k]=old[k];
+  const isNew=!F.id;
+  if(old){const {id:_,...oo}=old;if(stable(oo)===stable(o)){resetForm();render();return true}}
   routines=routines.filter(r=>r.id!==id).concat([{id,...o}]);
-  const isNew=!F.id;resetForm();render();save('routines/'+id,o);if(isNew)maybeAskGap(today)});
+  resetForm();render();save('routines/'+id,o);if(isNew)maybeAskGap(today);
+  if(auto)$('status').textContent='수정한 내용을 저장했어요.';
+  return true}
+$('rForm').addEventListener('submit',e=>{e.preventDefault();saveForm(false)});
+// 수정 중에 다른 곳을 누르면 저장하지 않고 닫아요 (저장은 '수정 저장'을 눌러야만 돼요)
+function endEdit(){if(F.id){resetForm();render()}}
 
 resetForm();render();
 let ckey=null,curRk='';
@@ -596,7 +625,7 @@ $('resetNo').addEventListener('click',()=>{$('resetDlg').hidden=true});
 $('resetYes').addEventListener('click',async()=>{const b=$('resetYes');b.disabled=true;b.textContent='초기화 중…';
   try{await Promise.all(Object.values(q));await call('reset',code);
     ls.set('');code='';ckey=null;curRk='';routines=[];todos=[];logs={};loaded=false;sel=new Date(today);setEpoch(key(today));
-    $('resetDlg').hidden=true;$('edit').open=false;resetForm();render();showGate('초기화했어요. 패스코드를 다시 입력하면 오늘부터 새로 시작해요.')}
+    $('resetDlg').hidden=true;$('edit').open=false;showNew(false);resetForm();render();showGate('초기화했어요. 패스코드를 다시 입력하면 오늘부터 새로 시작해요.')}
   catch(e){$('resetDlg').hidden=true;$('status').textContent='초기화하지 못했어요. 인터넷 연결을 확인해 주세요.'}
   b.disabled=false;b.textContent='초기화'});
 
