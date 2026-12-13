@@ -72,7 +72,7 @@ h1{font-size:clamp(32px,8vw,48px)}
 </style>
 <div class="noticeWrap"><div class="notice" id="notice" role="status" hidden><button type="button" class="x" id="noticeX" aria-label="안내 닫기">×</button>
 <h3>새로 바뀐 점</h3>
-<ul><li>숫자 기록에 단위를 여러 개 넣을 수 있어요. 쉼표로 구분해 주세요. (예: cm, kg)</li><li>숫자 기록은 숫자와 단위 사이를 한 칸 띄워서 보여 줘요.</li></ul>
+<ul id="noticeList"></ul>
 <p>오늘 하루도 화이팅!</p></div></div>
 
 <style>
@@ -181,6 +181,8 @@ details#repBox{background:transparent;border:0;padding:0!important;border-radius
 .tr polyline{fill:none;stroke:var(--pink);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .tr .pt{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--pink);transform:translate(-50%,50%)}
 .tr .pl{position:absolute;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.rs.multi{flex-direction:column;align-items:flex-start;gap:4px}.lg{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.lgd{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;align-self:center}.bigm{font-family:Jua;font-size:24px;line-height:1.15}
+.bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:80%;height:100%}.bars b{flex:1;width:auto;max-width:16px;border-radius:6px 6px 2px 2px}
 .cr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0}
 .cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bw{height:10px;background:var(--off);border-radius:99px;overflow:hidden}.bw i{display:block;height:100%;background:var(--g)}
@@ -240,7 +242,7 @@ details[open]{padding-bottom:16px!important}
 .ended .ritem{opacity:.75}
 
 .fh{font-size:20px;margin-top:6px}
-#newBtn{width:100%;min-height:52px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-family:Jua,"Gowun Dodum",sans-serif;font-size:20px}
+#newBtn{width:100%;min-height:52px;padding-top:4px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-family:Jua,"Gowun Dodum",sans-serif;font-size:20px}
 #newBtn[aria-expanded=true]{border-color:var(--pink)}
 #newBody{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 #newBody #rForm{margin-top:0}
@@ -285,7 +287,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-e</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-i</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -331,7 +333,7 @@ const units=r=>{const u=String(r.unit||'').split(',').map(s=>s.trim()).filter(Bo
 const at=(v,i)=>Array.isArray(v)?(v[i]??null):(i===0&&v!=null?v:null);
 const fmtN=x=>String(Math.round(x*100)/100);
 const show=(r,v)=>{if(fmtOf(r)==='time')return hm(Array.isArray(v)?(v[0]||0):v);const us=units(r);
-  return us.map((u,i)=>{const x=at(v,i);return x==null?null:fmtN(x)+(u?' '+u:'')}).filter(Boolean).join(', ')};
+  return us.map((u,i)=>{const x=at(v,i);return x==null?null:fmtN(x)+u}).filter(Boolean).join(', ')};
 let F=blank();
 
 const active=(r,k)=>(!r.start||k>=r.start)&&(!r.end||k<=r.end);
@@ -459,27 +461,43 @@ function report(){
   const live=routines.filter(r=>ks.some(k=>k>=EPOCH&&active(r,k))).sort((a,b)=>(a.order||0)-(b.order||0));
   const recs=live.filter(isRec),chks=live.filter(r=>!isRec(r));
   const xl=`<div class="xl">${ds.map(d=>`<span${same(d,today)?' class="td"':''}>${DN[d.getDay()]}</span>`).join('')}</div>`;
-  // 단위가 여러 개인 숫자 기록은 단위마다 카드를 따로 보여 줘요
-  const ents=recs.flatMap(r=>{const us=fmtOf(r)==='num'?units(r):[''];return us.length>1?us.map((u,i)=>({r:{...r,unit:u},i,u,multi:true})):[{r,i:0,u:'',multi:false}]});
-  const cards=ents.map(({r,i:ui,u,multi})=>{
-    const pick=x=>fmtOf(r)==='time'?x:at(x,ui);
-    const v=ks.map(k=>pick(vals(logs[k])[r.id])),pv=pks.map(k=>pick(vals(logs[k])[r.id])),has=v.filter(x=>x!=null);
-    const ag=aggOf(r),sw=`<button type="button" class="sw" data-agg="${esc(r.id)}"${multi?` data-u="${esc(u)}"`:''}>${ag==='sum'?'변화로 보기':'합계로 보기'}</button>`;
+  // 단위가 여러 개면 한 카드 안에 색을 나눠 같이 그려요. 단위마다 크기를 따로 맞춰서(150 cm, 50 kg도) 둘 다 잘 보여요
+  const SC=['var(--pink)','#4c8dff','var(--g)','#a070e0'],SB=['var(--y)','#4c8dff','var(--g)','#a070e0'];
+  const cards=recs.map(r=>{
+    const us=fmtOf(r)==='num'?units(r):[''],multi=us.length>1;
+    const ser=us.map((u,ui)=>{const sr=multi?{...r,unit:u}:r,pick=x=>fmtOf(r)==='time'?x:at(x,ui);
+      const v=ks.map(k=>pick(vals(logs[k])[r.id])),pv=pks.map(k=>pick(vals(logs[k])[r.id]));return {u,ui,sr,v,pv,has:v.filter(x=>x!=null)}});
+    const anyDays=ks.filter((k,i)=>ser.some(s=>s.v[i]!=null)).length,hasAny=anyDays>0;
+    const ag=aggOf(r),sw=`<button type="button" class="sw" data-agg="${esc(r.id)}">${ag==='sum'?'변화로 보기':'합계로 보기'}</button>`;
+    const sign=d=>d>=0?'+':'−',dot=(s)=>multi?`<i class="lgd" style="background:${(ag==='sum'?SB:SC)[s.ui%4]}"></i>`:'';
     let head='',body='';
     if(ag==='sum'){
-      const tot=has.reduce((a,b)=>a+b,0),ptot=pv.filter(x=>x!=null).reduce((a,b)=>a+b,0),mx=Math.max(...has,1),df=tot-ptot;
-      head=`<span class="big">${esc(show(r,tot))}</span><span class="delta">이번 주 합계 · ${has.length}일 기록${ptot?` · 지난주보다 ${df>=0?'+':'−'}${esc(show(r,Math.abs(df)))}`:''}</span>`;
-      body=`<div class="chart">${v.map((x,i)=>`<div class="col"><span class="v">${x!=null?esc(short(r,x)):''}</span><b style="height:${x!=null?Math.max(4,x/mx*100):0}%"></b></div>`).join('')}</div>`;
+      const st=ser.map(s=>{const tot=s.has.reduce((a,b)=>a+b,0),ptot=s.pv.filter(x=>x!=null).reduce((a,b)=>a+b,0);return {...s,tot,ptot,mx:Math.max(...s.has,1)}});
+      // 막대도 여러 단위면 절반은 같은 눈금(큰 값이 더 높게), 절반은 단위마다의 눈금(변화가 보이게)으로 그려요
+      const gmx=Math.max(1,...st.flatMap(s=>s.has));
+      head=multi?st.filter(s=>s.has.length).map(s=>`<span class="lg">${dot(s)}<span class="bigm">${esc(show(s.sr,s.tot))}</span>${s.ptot?`<span class="delta">지난주보다 ${sign(s.tot-s.ptot)}${esc(show(s.sr,Math.abs(s.tot-s.ptot)))}</span>`:''}</span>`).join('')+`<span class="delta lgn">이번 주 합계 · ${anyDays}일 기록</span>`
+        :(s=>`<span class="big">${esc(show(r,s.tot))}</span><span class="delta">이번 주 합계 · ${s.has.length}일 기록${s.ptot?` · 지난주보다 ${sign(s.tot-s.ptot)}${esc(show(r,Math.abs(s.tot-s.ptot)))}`:''}</span>`)(st[0]);
+      body=`<div class="chart">${ks.map((k,i)=>multi
+        ?`<div class="col"><span class="bars">${st.map(s=>{const x=s.v[i];return `<b style="height:${x!=null?Math.max(4,50*x/gmx+50*x/s.mx):0}%;background:${SB[s.ui%4]}"></b>`}).join('')}</span></div>`
+        :(x=>`<div class="col"><span class="v">${x!=null?esc(short(r,x)):''}</span><b style="height:${x!=null?Math.max(4,x/st[0].mx*100):0}%"></b></div>`)(st[0].v[i])).join('')}</div>`;
     }else{
-      const last=[...v].reverse().find(x=>x!=null),first=v.find(x=>x!=null),plast=[...pv].reverse().find(x=>x!=null);
-      const mn=Math.min(...has),mx=Math.max(...has),rg=mx-mn||1;
-      const pts=v.map((x,i)=>x==null?null:{x:(i+.5)/7*100,y:has.length>1&&mx>mn?12+70*(x-mn)/rg:47,val:x}).filter(Boolean);
-      const df=last!=null&&first!=null?last-first:0,ref=plast!=null?last-plast:null;
-      head=has.length?`<span class="big">${esc(show(r,last))}</span><span class="delta">최근 기록${has.length>1?` · 이번 주 ${df>=0?'+':'−'}${esc(show(r,Math.abs(df)))}`:''}${ref!=null?` · 지난주 마지막보다 ${ref>=0?'+':'−'}${esc(show(r,Math.abs(ref)))}`:''}</span>`:'';
-      body=`<div class="tr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p=>p.x+','+(100-p.y)).join(' ')}"/></svg>${pts.map(p=>`<i class="pt" style="left:${p.x}%;bottom:${p.y}%"></i><span class="pl" style="left:${p.x}%;bottom:calc(${p.y}% + 10px)">${esc(short(r,p.val))}</span>`).join('')}</div>`;
+      const st=ser.map(s=>{const last=[...s.v].reverse().find(x=>x!=null),first=s.v.find(x=>x!=null),plast=[...s.pv].reverse().find(x=>x!=null);
+        const mn=Math.min(...s.has),mx=Math.max(...s.has),rg=mx-mn||1;
+        const pts=s.v.map((x,i)=>x==null?null:{x:(i+.5)/7*100,y:s.has.length>1&&mx>mn?12+70*(x-mn)/rg:47,val:x}).filter(Boolean);
+        return {...s,last,first,plast,pts}});
+      // 단위가 여러 개면: 평균 크기는 같은 눈금으로(1은 50보다 아래), 오르내림은 단위마다 키워서 보여 줘요
+      if(multi){const all=st.flatMap(s=>s.has);if(all.length){const gmin=Math.min(...all),gmax=Math.max(...all),lo=gmin>=0?0:gmin,span=(gmax-lo)||1;
+        st.forEach(s=>{if(!s.has.length)return;const mean=s.has.reduce((x,y)=>x+y,0)/s.has.length,rg=Math.max(...s.has)-Math.min(...s.has),c=18+60*(mean-lo)/span;
+          s.pts.forEach(p=>{p.y=Math.max(6,Math.min(90,c+(rg?20*(p.val-mean)/rg:0)))})})}}
+      // 같은 날 다른 선의 점보다 아래에 있으면 숫자를 점 아래에 써서 안 겹치게 해요
+      const below=(s,p)=>st.some(o=>o!==s&&o.pts.some(q=>q.x===p.x&&(q.y>p.y||(q.y===p.y&&o.ui<s.ui))));
+      const sub=s=>`${s.has.length>1?`이번 주 ${sign(s.last-s.first)}${esc(show(s.sr,Math.abs(s.last-s.first)))}`:''}${s.plast!=null?`${s.has.length>1?' · ':''}지난주 마지막보다 ${sign(s.last-s.plast)}${esc(show(s.sr,Math.abs(s.last-s.plast)))}`:''}`;
+      head=multi?st.filter(s=>s.has.length).map(s=>{const t=sub(s);return `<span class="lg">${dot(s)}<span class="bigm">${esc(show(s.sr,s.last))}</span>${t?`<span class="delta">${t}</span>`:''}</span>`}).join('')+`<span class="delta lgn">최근 기록</span>`
+        :(s=>s.has.length?`<span class="big">${esc(show(r,s.last))}</span><span class="delta">최근 기록${sub(s)?' · '+sub(s):''}</span>`:'')(st[0]);
+      body=`<div class="tr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${st.map(s=>`<polyline style="stroke:${SC[s.ui%4]}" points="${s.pts.map(p=>p.x+','+(100-p.y)).join(' ')}"/>`).join('')}</svg>${st.map(s=>s.pts.map(p=>`<i class="pt" style="left:${p.x}%;bottom:${p.y}%;border-color:${SC[s.ui%4]}"></i><span class="pl" style="left:${p.x}%;bottom:calc(${p.y}% ${below(s,p)?'- 26px':'+ 10px'})${multi?';color:'+SC[s.ui%4]:''}">${esc(short(s.sr,p.val))}</span>`).join('')).join('')}</div>`;
     }
-    if(!has.length){head=`<span class="delta">이번 주 기록이 아직 없어요</span>`}
-    return `<div class="rc"><div class="rh"><span class="nm">${esc(r.emoji||'🌱')} ${esc(r.name)}${multi?` <small class="rdt">${esc(u)}</small>`:''}</span>${sw}</div><div class="rs">${head}</div>${has.length?body+xl:''}</div>`}).join('');
+    if(!hasAny){head=`<span class="delta">이번 주 기록이 아직 없어요</span>`}
+    return `<div class="rc"><div class="rh"><span class="nm">${esc(r.emoji||'🌱')} ${esc(r.name)}</span>${sw}</div><div class="rs${multi?' multi':''}">${head}</div>${hasAny?body+xl:''}</div>`}).join('');
   const rows=chks.map(r=>{
     const doneN=ks.filter(k=>((logs[k]||{}).done||[]).includes(r.id)).length;
     const tgt=r.goal||ds.filter((d,i)=>ks[i]>=EPOCH&&active(r,ks[i])&&(r.days||[]).includes(d.getDay())).length;
@@ -513,10 +531,17 @@ function keepPos(el,fn){const t=el.getBoundingClientRect().top;fn();const d=el.g
 $('prevM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(-1)));
 // 1회성 안내: × 누르면 이 기기에서는 다시 안 떠요
 // 닫은 기록은 패스코드(계정)에 저장돼서, 같은 패스코드를 쓰는 다른 기기에서도 다시 안 떠요
-const NK='notice_1214d';let noticeSeen='';
-function updNotice(){let loc=false;try{loc=localStorage.getItem(NK)==='1'}catch(_){}
-  if(noticeSeen===NK&&!loc){try{localStorage.setItem(NK,'1')}catch(_){}loc=true}
-  $('notice').hidden=!(loaded&&code&&!loc&&noticeSeen!==NK)}
+// 업데이트 안내 목록 (오래된 것 → 새것). 안 읽은 안내가 여러 개면 한 카드에 새것부터 모아서 보여 줘요
+const NOTICES=[
+  {id:'notice_1213r',items:['루틴과 할 일을 꾹 누르면 순서를 바꿀 수 있어요.','월간 기록과 주간 리포트에 화살표가 생겼어요. 지난달, 지난주 기록도 볼 수 있어요.']},
+  {id:'notice_1214d',items:['숫자 기록에 단위를 여러 개 넣을 수 있어요. 쉼표로 구분해 주세요. (예: cm, kg)','단위가 여러 개인 기록은 주간 리포트에서 한 그래프에 색을 나눠 보여 줘요.']},
+];
+const NK=NOTICES[NOTICES.length-1].id;let noticeSeen='';
+function seenIdx(){let s=-1;NOTICES.forEach((n,i)=>{let loc=false;try{loc=localStorage.getItem(n.id)==='1'}catch(_){}if(loc||noticeSeen===n.id)s=i});return s}
+function updNotice(){const s=seenIdx();if(s===NOTICES.length-1){try{localStorage.setItem(NK,'1')}catch(_){}}
+  const unread=NOTICES.slice(s+1).reverse();
+  $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t)+'</li>').join('');
+  $('notice').hidden=!(loaded&&code&&unread.length)}
 $('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(1)));
 // 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
 for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();keepPos(e.currentTarget,()=>{sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()})});
