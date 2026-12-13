@@ -53,6 +53,7 @@ h1{font-size:clamp(32px,8vw,48px)}
 .bar{height:12px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden;margin-top:18px}
 .bar b{display:block;height:100%;background:var(--ink);width:0;transition:width .4s}
 .status{margin-top:10px;font-size:17px}
+.todayBtn{display:inline-block;min-height:0;margin:-6px 0 -6px 4px;padding:3px 12px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:15px;line-height:1.2;vertical-align:baseline;cursor:pointer}
 </style>
 <header><div class="wrap">
 <div class="top"><div><div class="date" id="dateLbl"></div><h1 id="title">오늘의 루틴</h1></div>
@@ -281,7 +282,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-u</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-b</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -389,8 +390,10 @@ function render(){
   else if(pre(sel))st='기록은 '+md(EPOCH)+'부터 시작해요.';
   else if(!I.list.length)st=routines.length?'이날은 정해진 루틴이 없어요.':'아래 새 루틴 만들기에서 첫 루틴을 만들어 보세요.';
   else if(!I.n)st='오늘은 주간 루틴만 있어요. 하고 싶은 걸 골라 체크해요!';
-  else st=I.done+' / '+I.n+' 완료 · '+({g:'초록불! 잘하고 있어요',y:'노란불, 조금만 더!',r:'빨간불이었던 날'}[I.c]||'첫 루틴을 체크해 보세요');
+  else st=I.done+' / '+I.n+' 완료'+(isT?' · '+({g:'초록불! 잘하고 있어요',y:'노란불, 조금만 더!',r:'빨간불이었던 날'}[I.c]||'첫 루틴을 체크해 보세요'):'');
   $('status').textContent=st;
+  // 오늘이 아닌 날을 보고 있으면 '오늘로 돌아가기' 버튼
+  if(loaded&&!isT){const b=document.createElement('button');b.type='button';b.className='todayBtn';b.id='goToday';b.textContent='오늘로 돌아가기';$('status').append(' ',b)}
 
   const mon=addDays(sel,-((sel.getDay()+6)%7));
   $('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i),c=info(d).c;
@@ -523,6 +526,7 @@ $('list').addEventListener('click',e=>{
   if(r&&r.kind==='count'){const nl=cur(k),t=r.times||1,dec=!!e.target.closest('[data-dec]');let c=(nl.val[id]||0)+(dec?-1:1);if(c<0)c=0;if(c)nl.val[id]=c;else delete nl.val[id];nl.done=nl.done.filter(x=>x!==id);if(c>=t)nl.done.push(id);nl.rest=false;logs[k]=nl;render();save('log/'+k,nl);if(!dec&&c===t)maybeAskGap(sel);return}
   if(r&&isRec(r)){if(openT===id)openT=null;else{openT=id;const t=cur(k).val[id];if(fmtOf(r)==='time'){tH=Math.floor((t||0)/60);tM=(t||0)%60}else nV=t!=null?String(t):''}render();return}
   const nl=cur(k),add=!nl.done.includes(id);nl.done=add?[...nl.done,id]:nl.done.filter(x=>x!==id);nl.rest=false;logs[k]=nl;render();save('log/'+k,nl);if(add)maybeAskGap(sel)});
+$('status').addEventListener('click',e=>{if(e.target.closest('#goToday')){sel=new Date(today);openT=null;render()}});
 $('restBtn').addEventListener('click',()=>{const k=key(sel),nl=cur(k);if(!nl.rest&&(nl.done.length||Object.keys(nl.val).length))return;nl.rest=!nl.rest;logs[k]=nl;render();save('log/'+k,nl)});
 $('todos').addEventListener('input',e=>{if(e.target.id==='eT'){eT=e.target.value;fit(e.target)}if(e.target.id==='eD')eD=e.target.value});
 $('todos').addEventListener('keydown',e=>{if(e.target.id==='eT'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.closest('.tedit2').querySelector('[data-ts2]').click()}});
