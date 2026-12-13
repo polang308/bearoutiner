@@ -254,7 +254,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </form>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-j</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.13-k</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -506,6 +506,11 @@ $('rDel').addEventListener('click',()=>{if(!F.id)return;if(!F.delArm){F.delArm=t
 try{if(localStorage.getItem('repOpen')==='1')$('repBox').open=true}catch(_){}
 $('repBox').addEventListener('toggle',()=>{try{localStorage.setItem('repOpen',$('repBox').open?'1':'0')}catch(_){}});
 $('rEm').addEventListener('focus',()=>{$('emHint').hidden=false});$('rEm').addEventListener('blur',()=>{$('emHint').hidden=true});
+// 이모지 칸: 이모지 하나만 남겨요 (새로 넣으면 바꿔치기, 글자는 지워요)
+const emSegs=v=>{try{return[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(v)].map(x=>x.segment)}catch(_){return Array.from(v)}};
+const isEm=g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(g);
+function emFix(){const el=$('rEm'),v=el.value;if(!v)return;const em=emSegs(v).filter(isEm),last=em.length?em[em.length-1]:'';if(v!==last){el.value=last;$('fMsg').textContent=last?'':'이모지만 넣을 수 있어요.'}else if($('fMsg').textContent==='이모지만 넣을 수 있어요.')$('fMsg').textContent=''}
+$('rEm').addEventListener('input',e=>{if(e.isComposing)return;emFix()});$('rEm').addEventListener('compositionend',()=>setTimeout(emFix,0));
 $('rlist').addEventListener('toggle',e=>{if(e.target.id==='endedBox'&&endedOpen!==e.target.open){endedOpen=e.target.open;render()}},true);
 $('edit').addEventListener('toggle',()=>{if(!$('edit').open&&endedOpen){endedOpen=false;render()}});
 $('rep').addEventListener('click',e=>{const b=e.target.closest('[data-agg]');if(!b)return;const r=routines.find(x=>x.id===b.dataset.agg);if(!r)return;const {id,...o}=r;o.agg=aggOf(r)==='sum'?'trend':'sum';r.agg=o.agg;render();save('routines/'+id,o)});
@@ -520,7 +525,7 @@ $('rlist').addEventListener('click',e=>{
 $('rForm').addEventListener('submit',e=>{e.preventDefault();
   const name=$('rName').value.trim(),start=$('rStart').value,end=$('rEnd').value;
   if(!name){$('fMsg').textContent='루틴 이름을 적어 주세요.';return}
-  {const ev=$('rEm').value.trim();let n=0;try{n=[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(ev)].length}catch(_){n=ev?Array.from(ev.replace(/[\u200d\ufe0f\u{1F3FB}-\u{1F3FF}]/gu,'')).length:0}if(n>1){$('fMsg').textContent='이모지는 하나만 넣을 수 있어요.';$('rEm').focus();return}}
+  {emFix();const ev=$('rEm').value.trim();if(ev&&!(emSegs(ev).length===1&&isEm(ev))){$('fMsg').textContent='이모지는 하나만 넣을 수 있어요.';$('rEm').focus();return}}
   if(F.mode==='days'&&!F.days.length){$('fMsg').textContent='요일을 하나 이상 골라 주세요.';return}
   if(start&&end&&end<start){$('fMsg').textContent='종료일이 시작일보다 빨라요.';return}
   const id=F.id||'r'+Date.now();
