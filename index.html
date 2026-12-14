@@ -299,7 +299,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div class="lab">기록 방식</div>
 <div class="seg" id="kindSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-kind="check">눌러서 체크</button><button type="button" data-kind="count">횟수 세기</button><button type="button" data-kind="record">기록해야 완료</button></div>
 <div class="step" id="cstep" hidden><button type="button" data-c="-1" aria-label="횟수 줄이기">−</button><b id="cVal">하루 6번</b><button type="button" data-c="1" aria-label="횟수 늘리기">+</button></div>
-<div class="seg" id="fmtSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-fmt="time">시간 (H·M)</button><button type="button" data-fmt="num">숫자</button><button type="button" data-fmt="pay">급여</button></div>
+<div class="seg" id="fmtSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-fmt="time">시간 <span style="white-space:nowrap">(H·M)</span></button><button type="button" data-fmt="num">숫자</button><button type="button" data-fmt="pay">급여</button></div>
 <input id="rUnit" placeholder="단위 (예: kg)" aria-label="단위" aria-describedby="unitHint" autocomplete="off" maxlength="40">
 <div class="emhint" id="unitHint" hidden>단위를 여러 개 넣고 싶으면 쉼표로 구분해 주세요. (예: cm, kg)</div>
 <div id="payBox" hidden style="display:grid;gap:12px">
@@ -329,7 +329,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-b</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-c</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
