@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><script>/* 화면이 320px보다 좁으면 앱 전체를 320px 기준으로 보고 비율대로 줄여요 */{const M=320,v=document.querySelector('meta[name=viewport]'),f=()=>{v.content=Math.min(screen.width,screen.height)<M?'width='+M:'width=device-width,initial-scale=1'};f();addEventListener('orientationchange',f)}</script>
 <title>나의 루틴</title>
 <meta name="theme-color" content="#ffd84d">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -212,7 +212,7 @@ details#repBox{background:transparent;border:0;padding:0!important;border-radius
 .cal button{background:transparent;padding:4px 0;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;font-size:14px}
 .cal button.sel{background:var(--card);box-shadow:0 0 0 2px var(--ink) inset}
 </style>
-<section class="wrap"><div class="mhead"><h2 id="monTitle">이번 달</h2><span class="mnav"><button type="button" class="nav" id="prevM" aria-label="이전 달">‹</button><button type="button" class="nav" id="nextM" aria-label="다음 달">›</button></span></div><div class="stats" id="stats"></div><div class="cal" id="cal"></div></section>
+<section class="wrap"><div class="mhead"><h2 id="monTitle">이번 달</h2><span class="mnav"><button type="button" class="nav" id="prevM" aria-label="이전 달">‹</button><button type="button" class="nav" id="nextM" aria-label="다음 달">›</button></span></div><div class="stats" id="stats"></div><div class="cal" id="cal"></div><div class="ptot" id="payTot" hidden></div></section>
 </div></main>
 
 <style>
@@ -252,13 +252,13 @@ details[open]{padding-bottom:16px!important}
 .fh{font-size:20px;margin-top:6px}
 #newBtn{width:100%;min-height:52px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-family:Jua,"Gowun Dodum",sans-serif;font-size:20px}
 #newBtn[aria-expanded=true]{border-color:var(--pink)}
-html.wk #newBtn{padding-top:4px}
+html.wk #newBtn{padding-top:4px}#newBtn.img,html.wk #newBtn.img{padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:center}#newBtn.img img{display:block}
 #newBody{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px}
 #newBody #rForm{margin-top:0}
 #rlist #rForm{margin:4px -10px 12px;padding:12px 8px;border:2px solid var(--pink);border-radius:16px}
 .ritem.editing{border-bottom:0}.ritem.editing .del{display:none}
 .lab{font-size:14px;color:var(--sub);margin-bottom:-4px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--off);padding:4px;border-radius:16px}
+.seg button{word-break:keep-all;overflow-wrap:normal}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--off);padding:4px;border-radius:16px}
 .seg button{background:transparent;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:700}
 .step{display:flex;align-items:center;gap:12px;justify-content:center}
@@ -269,6 +269,25 @@ html.wk #newBtn{padding-top:4px}
 .msg{color:var(--r);font-size:14px;min-height:0}
 #rDel{background:transparent;color:var(--r);border:1px solid var(--r);flex:none;padding:0 14px}#rDel.arm{background:var(--r);color:#fff}.msg:empty{display:none}
 [hidden]{display:none!important}
+/* 급여 기록 */
+.tg{min-height:34px;padding:0 12px;border-radius:99px;font-size:14px;background:var(--off);color:var(--sub);border:0;opacity:.7;flex:none}
+.tg[aria-pressed=true]{background:var(--pink);color:#fff;opacity:1;font-weight:700}
+.won{display:flex;align-items:center;gap:8px}.won input{flex:1;min-width:0}.won span{color:var(--sub)}
+.mh{display:flex;align-items:center;justify-content:space-between}.mh .mnav{align-items:center}.mh b{font-weight:400;color:var(--ink);min-width:44px;text-align:center}
+.pcal .h{font-size:12px;color:var(--sub);text-align:center}
+.pcal button{min-height:40px;font-size:15px}.pcal button:disabled{opacity:.25}
+.cal .pay{font-size:10px;line-height:1;white-space:nowrap;color:var(--sub);letter-spacing:-.3px}.cal .pay small{font-size:.8em}
+.ptot{margin-top:14px;text-align:center;font-size:16px}.ptot b{font-family:Jua;font-weight:400;font-size:20px}.ptot small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.tedit.pe{display:grid;gap:8px}
+.pe .pl{font-size:14px;color:var(--sub)}
+.pe .pr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pe .tc{min-width:0;overflow:hidden;border-radius:12px}.pe input[type=time]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-size:16px;padding:0 6px;-webkit-appearance:none;appearance:none;text-align:center;line-height:40px}.pe input[type=time]::-webkit-date-and-time-value{text-align:center}
+.pe .tl{font-family:inherit;font-size:16px;color:var(--sub)}
+.pe .pa{background:transparent;border:2px dashed var(--line);color:var(--sub);min-height:36px;font-size:14px;justify-self:start;padding:0 12px}
+.pe .px{background:transparent;color:var(--sub);min-height:34px;width:28px;padding:0;font-size:18px}
+.pe .pr.tw{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto 28px;gap:6px}.pe .pr.tb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 28px;gap:6px}
+.pe .pa2{width:120px}
+.pe .pv{font-size:15px}.pe .pv b{font-family:Jua;font-weight:400;font-size:19px}
 footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </style>
 <section class="wrap"><button type="button" id="newBtn" aria-expanded="false">＋ 새 루틴 만들기</button><div id="newBody" hidden>
@@ -280,14 +299,28 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div class="lab">기록 방식</div>
 <div class="seg" id="kindSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-kind="check">눌러서 체크</button><button type="button" data-kind="count">횟수 세기</button><button type="button" data-kind="record">기록해야 완료</button></div>
 <div class="step" id="cstep" hidden><button type="button" data-c="-1" aria-label="횟수 줄이기">−</button><b id="cVal">하루 6번</b><button type="button" data-c="1" aria-label="횟수 늘리기">+</button></div>
-<div class="seg" id="fmtSeg"><button type="button" data-fmt="time">시간 (H·M)</button><button type="button" data-fmt="num">숫자</button></div>
+<div class="seg" id="fmtSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-fmt="time">시간 (H·M)</button><button type="button" data-fmt="num">숫자</button><button type="button" data-fmt="pay">급여</button></div>
 <input id="rUnit" placeholder="단위 (예: kg)" aria-label="단위" aria-describedby="unitHint" autocomplete="off" maxlength="40">
 <div class="emhint" id="unitHint" hidden>단위를 여러 개 넣고 싶으면 쉼표로 구분해 주세요. (예: cm, kg)</div>
-<div class="lab">반복</div>
+<div id="payBox" hidden style="display:grid;gap:12px">
+<div class="lab">급여</div>
+<div class="seg" id="ptSeg"><button type="button" data-pt="h">시급</button><button type="button" data-pt="d">일급</button></div>
+<label class="won"><input id="pRate" inputmode="numeric" autocomplete="off" placeholder="시급 금액" aria-label="급여 금액"><span>원</span></label>
+<div class="lab">세금</div>
+<div class="seg" id="taxSeg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-tx="3.3">3.3%</button><button type="button" data-tx="8.8">8.8%</button><button type="button" data-tx="etc">기타</button></div>
+<label class="won" id="pTaxL" hidden><input id="pTax" inputmode="decimal" autocomplete="off" placeholder="세금 비율" aria-label="세금 비율"><span>%</span></label>
+<div><button type="button" class="tg" id="pJh" aria-pressed="false">주휴수당 받음</button></div>
+<div class="emhint" style="margin-top:-6px">급여 기록은 신호등에 들어가지 않아서, 기록한 날에도 쉬어갈 수 있어요.</div>
+<div class="emhint" id="jhHint" style="margin-top:-6px">한 주에 일하기로 한 날을 모두 기록하고 합계가 15시간 이상이면 자동으로 더해져요.</div>
+<div class="lab mh"><span>일하는 날</span><span class="mnav"><button type="button" class="nav" id="pPrev" aria-label="이전 달">‹</button><b id="pMon"></b><button type="button" class="nav" id="pNext" aria-label="다음 달">›</button></span></div>
+<div class="dtog pcal" id="pCal"></div>
+<div class="emhint" id="pCnt"></div>
+</div>
+<div class="lab" id="repLab">반복</div>
 <div class="seg" id="modeSeg"><button type="button" data-mode="days">요일 지정</button><button type="button" data-mode="goal">주 N회</button></div>
 <div class="dtog" id="dtog"></div>
 <div class="step" id="step"><button type="button" data-g="-1" aria-label="횟수 줄이기">−</button><b id="gVal">주 3회</b><button type="button" data-g="1" aria-label="횟수 늘리기">+</button></div>
-<div class="r1"><label class="dl">시작일 · 비우면 오늘<input type="date" id="rStart"></label><label class="dl">종료일 · 비우면 계속<input type="date" id="rEnd"></label></div>
+<div class="r1" id="dateRow"><label class="dl">시작일 · 비우면 오늘<input type="date" id="rStart"></label><label class="dl">종료일 · 비우면 계속<input type="date" id="rEnd"></label></div>
 <div class="msg" id="fMsg"></div>
 <div class="r1"><button type="button" id="rDel" hidden>삭제</button><button class="pri" id="rSubmit">루틴 추가</button><button type="button" id="rCancel" hidden>취소</button></div>
 </form>
@@ -296,7 +329,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-p</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-b</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -334,22 +367,65 @@ const pre=d=>key(d)<EPOCH;
 let sel=new Date(today);
 let routines=[],logs={},todos=[],db=null,loaded=false,base='';
 let openT=null,tH=0,tM=0,nVs=[''];
-const blank=()=>({id:null,kind:'check',fmt:'time',mode:'days',days:[0,1,2,3,4,5,6],goal:3,times:6});
+const blank=()=>({id:null,kind:'check',fmt:'time',mode:'days',days:[0,1,2,3,4,5,6],goal:3,times:6,pt:'h',tx:'3.3',jh:false,work:[],pm:0});
 const isRec=r=>r.kind==='record'||r.kind==='time';
 const fmtOf=r=>r.kind==='time'?'time':(r.fmt||'num');
+// 급여 기록: 신호등·주간 리포트에는 안 들어가요. 고른 날(work)에만 보여요
+const isPay=r=>r.kind==='record'&&r.fmt==='pay';
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const toM=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+const mm2=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60);
+// 쉬는 시간을 뺀 근무 분: [1배, 1.5배]. 끝이 시작보다 이르면 다음 날 새벽까지. 쉬는 시간은 그 시간이 들어 있는 근무 칸에서 빠져요
+function payMin(v){const br=new Uint8Array(2880);
+  for(const [s,e] of (v.b||[])){const z=e<=s?e+1440:e;for(let t=s;t<z&&t<2880;t++){br[t]=1;if(t+1440<2880)br[t+1440]=1}}
+  let m1=0,m15=0;for(const [s,e,x] of (v.w||[])){const z=e<=s?e+1440:e;for(let t=s;t<z&&t<2880;t++)if(!br[t]){if(x)m15++;else m1++}}return [m1,m15]}
+const hourOf=p=>p.t==='d'?(+p.rate||0)/8:(+p.rate||0);
+// 하루 금액 (세금은 하루마다 떼요). 일급은 근무 시간과 상관없이 일급 그대로 (연장 수당은 추가 금액에 직접 적어요). '세금 X' 추가 금액은 세금 뗀 뒤에 더해요
+function dayPay(r,v){const p=r.pay||{},rate=+p.rate||0,tx=(+p.tax||0)/100,[m1,m15]=payMin(v||{}),a=+(v||{}).a||0,no=!!(v||{}).n;
+  const wage=p.t==='d'?rate:rate*(m1+1.5*m15)/60;
+  return {min:m1+m15,net:Math.round((wage+(no?0:a))*(1-tx))+(no?a:0)}}
+const payVal=(r,k)=>{const v=vals(logs[k])[r.id];return v&&typeof v==='object'&&!Array.isArray(v)?v:null};
+function dayNet(k){let t=null;for(const r of routines)if(isPay(r)&&(r.work||[]).includes(k)){const v=payVal(r,k);if(v)t=(t||0)+dayPay(r,v).net}return t}
+// 주휴수당: 그 주에 일하기로 한 날을 모두 기록했고 합계 15시간 이상이면 (주 근무시간÷40)×8×시급 (40시간까지). 그 주 마지막 근무일이 있는 달에 넣어요
+function juhu(r,k){const p=r.pay||{};if(!p.jh)return null;const [a,b,c]=k.split('-').map(Number),ks=weekKeys(new Date(a,b-1,c)),wd=(r.work||[]).filter(x=>ks.includes(x)).sort();
+  if(!wd.length||!wd.every(x=>payVal(r,x)))return {last:wd[wd.length-1],amt:0};
+  const tot=wd.reduce((s,x)=>s+dayPay(r,payVal(r,x)).min,0);if(tot<900)return {last:wd[wd.length-1],amt:0};
+  return {last:wd[wd.length-1],amt:Math.round(Math.min(tot,2400)/2400*8*hourOf(p)*(1-(+p.tax||0)/100))}}
+function monthPay(y,m){const ym=y+'-'+pad(m+1),ps=routines.filter(r=>isPay(r)&&(r.work||[]).some(k=>k.startsWith(ym)));if(!ps.length)return null;
+  let tot=0,jh=0;for(const r of ps){const seen=new Set();for(const k of [...(r.work||[])].sort()){const v=payVal(r,k);if(k.startsWith(ym)&&v)tot+=dayPay(r,v).net;
+    const j=juhu(r,k);if(j&&!seen.has(j.last)){seen.add(j.last);if(j.last.startsWith(ym))jh+=j.amt}}}
+  return {tot:tot+jh,jh}}
+// 급여 기록 창 상태 (시:분 글자로 들고 있어요)
+let pE=null;
+const peFrom=v=>({w:(v&&v.w&&v.w.length?v.w:[[null,null,0]]).map(([s,e,x])=>({s:s==null?'':mm2(s),e:e==null?'':mm2(e),x:!!x})),
+  b:(v&&v.b&&v.b.length?v.b:[[null,null]]).map(([s,e])=>({s:s==null?'':mm2(s),e:e==null?'':mm2(e)})),a:v&&v.a?String(v.a):'',n:!!(v&&v.n)});
+function peVal(){const w=[],b=[];for(const o of pE.w){const s=toM(o.s),e=toM(o.e);if(s!=null&&e!=null)w.push([s,e,o.x?1:0])}
+  for(const o of pE.b){const s=toM(o.s),e=toM(o.e);if(s!=null&&e!=null)b.push([s,e])}
+  const a=parseInt(String(pE.a).replace(/[^\d]/g,''),10)||0,v={w,b};if(a){v.a=a;if(pE.n)v.n=1}return v}
+function peHTML(r){const dd=(r.pay||{}).t==='d',rc=dd?'tb':'tw',ti=(v,f,l)=>`<div class="tc"><input type="time" data-pf="${f}" value="${esc(v)}" aria-label="${l}"></div>`;
+  const net=dayPay(r,peVal()).net;
+  return `<div class="pl">근무 시간</div>${pE.w.map((o,i)=>`<div class="pr ${rc}">${ti(o.s,'ws'+i,'근무 시작')}<span class="tl">~</span>${ti(o.e,'we'+i,'근무 끝')}${dd?'':`<button type="button" class="tg" data-p15="${i}" aria-pressed="${o.x}">1.5배</button>`}${pE.w.length>1?`<button type="button" class="px" data-px="w${i}" aria-label="이 근무 시간 지우기">×</button>`:'<span></span>'}</div>`).join('')}
+<button type="button" class="pa" data-pa="w">＋ 근무 시간 추가</button>
+<div class="pl">휴게 시간</div>${pE.b.map((o,i)=>`<div class="pr ${rc}">${ti(o.s,'bs'+i,'휴게 시작')}<span class="tl">~</span>${ti(o.e,'be'+i,'휴게 끝')}${dd?'':'<button type="button" class="tg" tabindex="-1" aria-hidden="true" style="visibility:hidden">1.5배</button>'}${pE.b.length>1?`<button type="button" class="px" data-px="b${i}" aria-label="이 휴게 시간 지우기">×</button>`:'<span></span>'}</div>`).join('')}
+<button type="button" class="pa" data-pa="b">＋ 휴게 시간 추가</button>
+<div class="pl">추가 금액 (${dd?'연장 수당, 인센티브 등':'인센티브 등'})</div><div class="pr"><input class="pa2" data-pf="a" inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(pE.a)}" aria-label="추가 금액"><span class="tl">원</span><button type="button" class="tg" data-pn="1" aria-pressed="${pE.n}">세금 X</button></div>
+<div class="pv" id="pv">이날 예상 <b>${won(net)}원</b></div>
+<div class="pr"><button type="button" class="sv" data-ts="${esc(r.id)}">저장</button><button type="button" data-tc="${esc(r.id)}">지우기</button></div>`}
+function peRedraw(){const el=document.querySelector('#list .tedit.pe'),r=routines.find(x=>x.id===openT);if(el&&r)el.innerHTML=peHTML(r)}
+function pePreview(){const el=$('pv'),r=routines.find(x=>x.id===openT);if(el&&r)el.innerHTML='이날 예상 <b>'+won(dayPay(r,peVal()).net)+'원</b>'}
 // 숫자 기록 단위: 쉼표로 여러 개 (쉼표 뒤 빈칸은 무시). 단위가 2개 이상이면 값은 배열로 저장해요
 const units=r=>{const u=String(r.unit||'').split(',').map(s=>s.trim()).filter(Boolean);return u.length?u:['']};
 const at=(v,i)=>Array.isArray(v)?(v[i]??null):(i===0&&v!=null?v:null);
 const fmtN=x=>String(Math.round(x*100)/100);
-const show=(r,v)=>{if(fmtOf(r)==='time')return hm(Array.isArray(v)?(v[0]||0):v);const us=units(r);
+const show=(r,v)=>{if(fmtOf(r)==='pay')return '기록 완료';if(fmtOf(r)==='time')return hm(Array.isArray(v)?(v[0]||0):v);const us=units(r);
   return us.map((u,i)=>{const x=at(v,i);return x==null?null:fmtN(x)+u}).filter(Boolean).join(', ')};
 let F=blank();
 
 const active=(r,k)=>(!r.start||k>=r.start)&&(!r.end||k<=r.end);
-const sched=d=>{const k=key(d);if(k<EPOCH)return [];return routines.filter(r=>active(r,k)&&(r.goal||(r.days||[]).includes(d.getDay()))).sort((a,b)=>(a.order||0)-(b.order||0))};
+const sched=d=>{const k=key(d);if(k<EPOCH)return [];return routines.filter(r=>active(r,k)&&(isPay(r)?(r.work||[]).includes(k):(r.goal||(r.days||[]).includes(d.getDay())))).sort((a,b)=>(a.order||0)-(b.order||0))};
 function info(d){
   const l=logs[key(d)]||{},dn=l.done||[],list=sched(d);
-  const counted=list.filter(r=>!r.goal||dn.includes(r.id)||mustDo(r,d)),n=counted.length,done=counted.filter(r=>dn.includes(r.id)).length;
+  const counted=list.filter(r=>!isPay(r)&&(!r.goal||dn.includes(r.id)||mustDo(r,d))),n=counted.length,done=counted.filter(r=>dn.includes(r.id)).length;
   const p=n?done/n:0;
   let c='';
   if(l.rest)c='rest';else if(n){if(p>=.6)c='g';else if(p>0)c='y';else if(d<today)c='r'}
@@ -414,6 +490,7 @@ function render(){
   else if(I.rest)st='쉬어가는 날이에요. 내일 다시 해요!';
   else if(pre(sel))st='기록은 '+md(EPOCH)+'부터 시작해요.';
   else if(!I.list.length)st=routines.length?'이날은 정해진 루틴이 없어요.':'아래 새 루틴 만들기에서 첫 루틴을 만들어 보세요.';
+  else if(!I.list.some(r=>!isPay(r)))st='근무 기록만 있는 날이에요.';
   else if(!I.n)st='오늘은 주간 루틴만 있어요. 하고 싶은 걸 골라 체크해요!';
   else st=I.done+' / '+I.n+' 완료'+(isT?' · '+({g:'초록불! 잘하고 있어요',y:'노란불, 조금만 더!',r:'빨간불이었던 날'}[I.c]||'첫 루틴을 체크해 보세요'):'');
   $('status').textContent=st;
@@ -431,13 +508,14 @@ function render(){
     const extra=[];
     if(rec&&f==='time'){const wt=weekTime(r,sel);if(wt)extra.push('이번 주 합계 '+hm(wt))}
     if(rec&&f==='num'){const pv=prevVal(r,sel);if(pv!=null)extra.push('지난 기록 '+show(r,pv))}
+    if(isPay(r)){const pv=payVal(r,key(sel));if(pv)extra.push('이날 예상 '+won(dayPay(r,pv).net)+'원')}
     if(r.goal&&rec)extra.push('이번 주 '+weekCount(r,sel)+'/'+goalShow(r,sel)+'회');
     const memo=[r.memo,...extra].filter(Boolean).map(esc).join(' · ');
     const right=rec?`<span class="ck tm">${tm[r.id]!=null?esc(show(r,tm[r.id])):'기록하기'}</span>`:r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():r.goal?(()=>{const wc=weekCount(r,sel),g=goalShow(r,sel);return `<span class="ck wk${wc>=g?' full':''}">${wc}/${g}</span>`})():r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():`<span class="ck">${on?'✓':''}</span>`;
     let h=`<button type="button" class="item${on?' done':''}" data-id="${esc(r.id)}" aria-pressed="${on}"${rec?` aria-expanded="${openT===r.id}"`:''}><span class="em">${emo(r.emoji||'🌱',30)}</span><span class="t">${isT&&!on&&mustDo(r,sel)?`<span class="nm nmf"><span>${esc(r.name)}</span><span class="must"><i>오늘 꼭!</i></span></span>`:`<span class="nm">${esc(r.name)}</span>`}${memo?`<span class="memo">${memo}</span>`:''}</span>${right}</button>`;
-    if(rec&&openT===r.id)h+=`<div class="tedit">${f==='time'?`<select id="tH" aria-label="시간">${opts(25,tH,'H')}</select><select id="tM" aria-label="분">${opts(60,tM,'M')}</select>`:units(r).map((u,i)=>`<span class="nvu"><input class="nV"${i?'':' id="nV"'} data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="${esc(u?u+' 기록':'기록할 숫자')}" value="${esc(nVs[i]||'')}">${u?`<span>${esc(u)}</span>`:''}</span>`).join('')}<button type="button" class="sv" data-ts="${esc(r.id)}">저장</button><button type="button" data-tc="${esc(r.id)}">지우기</button></div>`;
+    if(rec&&openT===r.id)h+=f==='pay'?`<div class="tedit pe">${peHTML(r)}</div>`:`<div class="tedit">${f==='time'?`<select id="tH" aria-label="시간">${opts(25,tH,'H')}</select><select id="tM" aria-label="분">${opts(60,tM,'M')}</select>`:units(r).map((u,i)=>`<span class="nvu"><input class="nV"${i?'':' id="nV"'} data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="${esc(u?u+' 기록':'기록할 숫자')}" value="${esc(nVs[i]||'')}">${u?`<span>${esc(u)}</span>`:''}</span>`).join('')}<button type="button" class="sv" data-ts="${esc(r.id)}">저장</button><button type="button" data-tc="${esc(r.id)}">지우기</button></div>`;
     return h}).join(''):(loaded&&!routines.length?`<div class="empty">아직 루틴이 없어요.<br>아래 새 루틴 만들기에서 직접 만들거나, 예시로 시작해 보세요.<div class="rowbtn" style="justify-content:center"><button type="button" data-starter>예시 루틴으로 시작하기</button></div></div>`:`<div class="empty">${pre(sel)?'기록은 '+md(EPOCH)+'부터 시작해요':loaded?'이날은 루틴이 없어요':'불러오는 중…'}</div>`);
-  const rb=$('restBtn');rb.hidden=pre(sel)||sel>today;{const hd=(I.l.done||[]).length>0||Object.keys(vals(I.l)).length>0,h=$('restHint');rb.disabled=!I.rest&&hd;h.textContent=I.rest?'루틴을 체크하려면 휴식 취소를 눌러 주세요. 할 일은 쉬는 날에도 체크할 수 있어요.':hd?'체크한 루틴이 있는 날은 쉬어갈 수 없어요.':'';h.hidden=rb.hidden||!h.textContent;$('list').classList.toggle('resting',I.rest)}rb.classList.toggle('on',I.rest);rb.textContent=I.rest?'휴식 취소':(isT?'오늘은 쉬어갈래요':'이날은 쉬었어요');
+  const rb=$('restBtn');rb.hidden=pre(sel)||sel>today;{const np=id=>{const x=routines.find(q=>q.id===id);return !(x&&isPay(x))},hd=(I.l.done||[]).some(np)||Object.keys(vals(I.l)).some(np),h=$('restHint');rb.disabled=!I.rest&&hd;h.textContent=I.rest?'루틴을 체크하려면 휴식 취소를 눌러 주세요. 할 일은 쉬는 날에도 체크할 수 있어요.':hd?'체크한 루틴이 있는 날은 쉬어갈 수 없어요.':'';h.hidden=rb.hidden||!h.textContent;$('list').classList.toggle('resting',I.rest)}rb.classList.toggle('on',I.rest);rb.textContent=I.rest?'휴식 취소':(isT?'오늘은 쉬어갈래요':'이날은 쉬었어요');
 
   const sk=key(sel),ts=todos.filter(t=>tdate(t)===sk).sort((a,b)=>(a.order||0)-(b.order||0));
   $('todoTitle').textContent=isT?'오늘 할 일':(sel.getMonth()+1)+'월 '+sel.getDate()+'일 할 일';$('todoForm').hidden=pre(sel);
@@ -452,19 +530,21 @@ function render(){
   $('stats').innerHTML=`<div class="stat gs"><b>${g}일</b>초록불</div><div class="stat"><b>${cnt?Math.round(sum/cnt*100):0}%</b>평균 달성률</div><div class="stat"><b>${streak}일</b>연속 초록불</div>`;
   const off=(first.getDay()+6)%7;
   $('cal').innerHTML=['월','화','수','목','금','토','일'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(off)+
-    Array.from({length:n},(_,i)=>{const dd=new Date(y,m,i+1);return `<button type="button" data-k="${key(dd)}" class="${same(dd,sel)?'sel':''}"${pre(dd)?' disabled':''}><span>${i+1}</span><span class="dot ${info(dd).c}"></span></button>`}).join('');
+    Array.from({length:n},(_,i)=>{const dd=new Date(y,m,i+1);return `<button type="button" data-k="${key(dd)}" class="${same(dd,sel)?'sel':''}"${pre(dd)?' disabled':''}><span>${i+1}</span><span class="dot ${info(dd).c}"></span>${(()=>{const pn=dayNet(key(dd));return pn==null?'':`<span class="pay">${won(pn)}<small>원</small></span>`})()}</button>`}).join('');
+  {const mp=monthPay(y,m),pt=$('payTot');pt.hidden=!mp;if(mp)pt.innerHTML=`예상 급여: 총 <b>${won(mp.tot)}원</b>${mp.jh?`<small>(주휴수당 ${won(mp.jh)}원 포함)</small>`:''}`}
 
   const rs=[...routines].sort((a,b)=>(a.order||0)-(b.order||0)),tk=key(today);
   const isEnded=r=>r.end&&r.end<tk,act=rs.filter(r=>!isEnded(r)),ended=rs.filter(isEnded).sort((a,b)=>a.end<b.end?1:-1);
   const row=r=>{
-    const rep=r.goal?'주 '+r.goal+'회':(r.days||[]).length===7?'매일':[1,2,3,4,5,6,0].filter(x=>(r.days||[]).includes(x)).map(x=>DN[x]).join('·');
+    const rep=isPay(r)?'근무 '+(r.work||[]).length+'일':r.goal?'주 '+r.goal+'회':(r.days||[]).length===7?'매일':[1,2,3,4,5,6,0].filter(x=>(r.days||[]).includes(x)).map(x=>DN[x]).join('·');
     const per=r.start&&r.end?md(r.start)+'~'+md(r.end):r.start?md(r.start)+'부터':r.end?md(r.end)+'까지':'';
-    const meta=[rep,r.kind==='count'?'하루 '+(r.times||1)+'번':isRec(r)?(fmtOf(r)==='time'?'시간 기록':'숫자 기록'+(r.unit?'('+units(r).join(', ')+')':'')):'',per,r.memo].filter(Boolean).map(esc).join(' · ');
+    const meta=[rep,r.kind==='count'?'하루 '+(r.times||1)+'번':isRec(r)?(isPay(r)?'급여 · '+((r.pay||{}).t==='d'?'일급 ':'시급 ')+won((r.pay||{}).rate||0)+'원':fmtOf(r)==='time'?'시간 기록':'숫자 기록'+(r.unit?'('+units(r).join(', ')+')':'')):'',per,r.memo].filter(Boolean).map(esc).join(' · ');
     return `<div class="ritem"><span class="remo">${emo(r.emoji||'🌱',26)}</span><span class="t">${esc(r.name)}<small>${meta}</small></span><button type="button" class="del" data-er="${esc(r.id)}">수정</button></div>`};
   const fm=$('rForm'),fae=document.activeElement,keep=fm.contains(fae)?[fae,fae.selectionStart,fae.selectionEnd]:null;if($('rlist').contains(fm))$('newBody').appendChild(fm);
   $('rlist').innerHTML=(act.length?act.map(row).join(''):'<p style="color:var(--sub)">진행 중인 루틴이 없어요.</p>')+
     `<details class="ended" id="endedBox"${endedOpen?' open':''}><summary>종료된 루틴 ${ended.length}개</summary>${endedOpen?`<p class="eh">${ended.length?'종료일을 늘리거나 지우면 다시 진행 중으로 돌아와요.':'종료일이 지난 루틴이 여기에 모여요. 아직 없어요.'}</p>${ended.map(row).join('')}`:''}</details>`;
-  report();renderForm();alignMust();if(keep&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{if(keep[1]!=null)keep[0].setSelectionRange(keep[1],keep[2])}catch(_){}}queueSum();
+  report();renderForm();alignMust();// 달력 금액: 글자를 7px까지 줄여도 안 들어가면 '원'을 빼고 숫자만
+  for(const e of document.querySelectorAll('#cal .pay')){const fit=()=>{let f=10;e.style.fontSize='';while(e.scrollWidth>e.parentNode.clientWidth-2&&f>7){f-=.5;e.style.fontSize=f+'px'}return e.scrollWidth<=e.parentNode.clientWidth-2};if(!fit()){const w=e.querySelector('small');if(w){w.remove();fit()}}}if(keep&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{if(keep[1]!=null)keep[0].setSelectionRange(keep[1],keep[2])}catch(_){}}queueSum();
 }
 
 const aggOf=r=>(r.aggs&&r.aggs[r.unit||''])||r.agg||(fmtOf(r)==='time'?'sum':/kg|㎏|키로|lb|%|cm|bpm|℃|°|체중|몸무게|체지방|근육|허리|혈압|기분|컨디션/i.test((r.unit||'')+' '+r.name)?'trend':'sum');
@@ -473,7 +553,7 @@ function report(){
   const ks=weekKeys(sel),ds=ks.map(k=>{const [a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)});
   const pks=weekKeys(addDays(sel,-7));
   $('repTitle').innerHTML='주간 리포트 <small class="rdt">'+md(ks[0])+'–'+md(ks[6])+'</small>';$('prevR').disabled=ks[0]<=EPOCH;
-  const live=routines.filter(r=>ks.some(k=>k>=EPOCH&&active(r,k))).sort((a,b)=>(a.order||0)-(b.order||0));
+  const live=routines.filter(r=>!isPay(r)&&ks.some(k=>k>=EPOCH&&active(r,k))).sort((a,b)=>(a.order||0)-(b.order||0));
   const recs=live.filter(isRec),chks=live.filter(r=>!isRec(r));
   const xl=`<div class="xl">${ds.map(d=>`<span${same(d,today)?' class="td"':''}>${DN[d.getDay()]}</span>`).join('')}</div>`;
   // 단위가 여러 개면 한 카드 안에 색을 나눠 같이 그려요. 단위마다 크기를 따로 맞춰서(150 cm, 50 kg도) 둘 다 잘 보여요
@@ -526,13 +606,26 @@ function renderForm(){
   $('fmtSeg').hidden=F.kind!=='record';$('rUnit').hidden=!(F.kind==='record'&&F.fmt==='num');$('unitHint').hidden=$('rUnit').hidden;
   for(const b of $('modeSeg').children)b.setAttribute('aria-pressed',b.dataset.mode===F.mode);
   $('dtog').hidden=F.mode!=='days';$('step').hidden=F.mode!=='goal';
+  {const pay=F.kind==='record'&&F.fmt==='pay';$('payBox').hidden=!pay;for(const i of ['repLab','modeSeg','dateRow'])$(i).hidden=pay;if(pay){$('dtog').hidden=true;$('step').hidden=true;
+    for(const b of $('ptSeg').children)b.setAttribute('aria-pressed',b.dataset.pt===F.pt);for(const b of $('taxSeg').children)b.setAttribute('aria-pressed',b.dataset.tx===F.tx);
+    $('pTaxL').hidden=F.tx!=='etc';$('pJh').setAttribute('aria-pressed',!!F.jh);$('jhHint').hidden=!F.jh;$('pRate').placeholder=F.pt==='d'?'일급 금액':'시급 금액';
+    const b0=new Date(today.getFullYear(),today.getMonth()+F.pm,1),yy=b0.getFullYear(),mm=b0.getMonth(),nd=new Date(yy,mm+1,0).getDate(),off=(b0.getDay()+6)%7;
+    $('pMon').textContent=(yy!==today.getFullYear()?yy+'년 ':'')+(mm+1)+'월';$('pPrev').disabled=F.pm<=0;$('pNext').disabled=F.pm>=1;
+    $('pCal').innerHTML=['월','화','수','목','금','토','일'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(off)+Array.from({length:nd},(_,i)=>{const k=key(new Date(yy,mm,i+1));return `<button type="button" data-pk="${k}" aria-pressed="${F.work.includes(k)}"${k<EPOCH?' disabled':''}>${i+1}</button>`}).join('');
+    $('pCnt').textContent=F.work.length?'고른 날 '+F.work.length+'일':'일하는 날을 눌러서 골라 주세요.'}}
   $('dtog').innerHTML=[1,2,3,4,5,6,0].map(x=>`<button type="button" data-dd="${x}" aria-pressed="${F.days.includes(x)}">${DN[x]}</button>`).join('');
   $('gVal').textContent='주 '+F.goal+'회';
   $('fTitle').textContent='루틴 수정하기';$('fTitle').hidden=!F.id;placeForm();
   $('rSubmit').textContent=F.id?'수정 저장':'루틴 추가';
-  $('rCancel').hidden=!F.id;$('rDel').hidden=!F.id;$('rDel').textContent=F.delArm?'한 번 더 누르면 삭제':'삭제';$('rDel').classList.toggle('arm',!!F.delArm);
+  $('rCancel').hidden=!F.id;$('rDel').hidden=!F.id;$('rDel').textContent=F.delArm?'한 번 더 누르면 삭제':'삭제';$('rDel').classList.toggle('arm',!!F.delArm);fitSeg();
 }
-function resetForm(){$('rStart').min=EPOCH;$('rEnd').min=EPOCH;F=blank();for(const i of ['rEm','rName','rMemo','rEnd','rUnit'])$(i).value='';$('rStart').value=key(today);$('fMsg').textContent='';renderForm()}
+// 기록 방식 칸: 단어가 칸보다 길어서 중간에 끊길 때만 글자를 줄여요
+function fitSeg(){for(const bt of document.querySelectorAll('#kindSeg button,#fmtSeg button')){bt.style.fontSize='';if(!bt.offsetWidth)continue;const cs=getComputedStyle(bt),cw=bt.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  // 글자 줄 중 가장 긴 줄이 글자 칸(안쪽 여백 뺀 폭)보다 넓으면 넘친 거예요
+  const widest=()=>{const r=document.createRange();r.selectNodeContents(bt);let w=0;for(const x of r.getClientRects())w=Math.max(w,x.width);return w};
+  let f=parseFloat(cs.fontSize);while(widest()>cw+.5&&f>11){f-=.5;bt.style.fontSize=f+'px'}}}
+addEventListener('resize',()=>fitSeg());
+function resetForm(){$('rStart').min=EPOCH;$('rEnd').min=EPOCH;F=blank();for(const i of ['rEm','rName','rMemo','rEnd','rUnit','pRate','pTax'])$(i).value='';$('rStart').value=key(today);$('fMsg').textContent='';renderForm()}
 
 const goKey=k=>{if(k<EPOCH)return;const [a,b,c]=k.split('-').map(Number);sel=new Date(a,b-1,c);openT=null;render()};
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)goKey(b.dataset.k)});
@@ -550,36 +643,43 @@ $('prevM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(-1)))
 const NOTICES=[
   {id:'notice_1213r',items:['루틴과 할 일을 꾹 누르면 순서를 바꿀 수 있어요.','월간 기록과 주간 리포트에 화살표가 생겼어요. 지난달, 지난주 기록도 볼 수 있어요.']},
   {id:'notice_1214d',items:['숫자 기록에 단위를 여러 개 넣을 수 있어요. 쉼표로 구분해 주세요. (예: cm, kg)','단위가 여러 개인 기록은 주간 리포트에서 한 그래프에 색을 나눠 보여 줘요.']},
+  {id:'notice_1215p',items:['한 사용자의 의견으로 급여 기록이 추가됐어요!\n근무도 루틴으로 관리하고 싶다면 \'기록해야 완료 → 급여\'에서 써 보세요.']},
 ];
 const NK=NOTICES[NOTICES.length-1].id;let noticeSeen='';
 function seenIdx(){let s=-1;NOTICES.forEach((n,i)=>{let loc=false;try{loc=localStorage.getItem(n.id)==='1'}catch(_){}if(loc||noticeSeen===n.id)s=i});return s}
 function updNotice(){const s=seenIdx();if(s===NOTICES.length-1){try{localStorage.setItem(NK,'1')}catch(_){}}
   const unread=NOTICES.slice(s+1).reverse();
-  $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t)+'</li>').join('');
+  $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t).replace(/\n/g,'<br>')+'</li>').join('');
   $('notice').hidden=!(loaded&&code&&unread.length)}
 $('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(1)));
 // 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
 for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();keepPos(e.currentTarget,()=>{sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()})});
 $('list').addEventListener('change',e=>{if(e.target.id==='tH')tH=+e.target.value;if(e.target.id==='tM')tM=+e.target.value});
-$('list').addEventListener('input',e=>{if(e.target.classList.contains('nV'))nVs[+e.target.dataset.i]=e.target.value});
+$('list').addEventListener('input',e=>{const pf=e.target.dataset&&e.target.dataset.pf;if(pf&&pE){if(pf==='a')pE.a=e.target.value;else{const t=pf[0],f=pf[1],i=+pf.slice(2);pE[t][i][f]=e.target.value}pePreview();return}if(e.target.classList.contains('nV'))nVs[+e.target.dataset.i]=e.target.value});
 $('list').addEventListener('keydown',e=>{if(e.target.classList.contains('nV')&&e.key==='Enter'){e.preventDefault();const all=[...e.target.closest('.tedit').querySelectorAll('.nV')],nx=all[all.indexOf(e.target)+1];if(nx)nx.focus();else e.target.closest('.tedit').querySelector('.sv').click()}});
 $('list').addEventListener('click',e=>{
+  {const pb=e.target.closest('.pe [data-pa],.pe [data-px],.pe [data-p15],.pe [data-pn]');if(pb&&pE){const d=pb.dataset;
+    if(d.pa)pE[d.pa].push(d.pa==='w'?{s:'',e:'',x:false}:{s:'',e:''});
+    else if(d.px){const t=d.px[0],i=+d.px.slice(1);pE[t].splice(i,1)}
+    else if(d.p15!=null)pE.w[+d.p15].x=!pE.w[+d.p15].x;
+    else if(d.pn)pE.n=!pE.n;
+    peRedraw();return}}
   if(e.target.closest('[data-starter]')){const st=key(today)<EPOCH?EPOCH:key(today),all=[0,1,2,3,4,5,6],t=Date.now();
     [{name:'물 마시기',emoji:'💧',memo:'한 잔 마실 때마다 누르기',kind:'count',times:6,days:all},{name:'공부시간',emoji:'📚',memo:'',kind:'record',fmt:'time',days:all},{name:'운동',emoji:'🏃',memo:'주말 포함',kind:'check',days:all,goal:3}]
     .forEach((o,i)=>{const id='r'+(t+i);o.order=t+i;o.start=st;routines.push({id,...o});save('routines/'+id,o)});render();maybeAskGap(today);return}
   const k=key(sel),sv=e.target.closest('[data-ts]'),cl=e.target.closest('[data-tc]');
   if(sv||cl){const id=(sv||cl).dataset[sv?'ts':'tc'],r=routines.find(x=>x.id===id),nl=cur(k);if(!r)return;
     let v=null;
-    if(sv){if(fmtOf(r)==='time'){const t=tH*60+tM;if(t>0)v=t}else{const us=units(r),out=[];for(let i=0;i<us.length;i++){const raw=String(nVs[i]||'').trim();if(!raw){out.push(null);continue}const mm=raw.replace(',','.').match(/-?\d+(\.\d+)?/),x=mm?parseFloat(mm[0]):NaN;if(!isFinite(x)){const el=document.querySelector('.tedit .nV[data-i="'+i+'"]');el&&el.focus();return}out.push(x)}
+    if(sv){if(isPay(r))v=peVal();else if(fmtOf(r)==='time'){const t=tH*60+tM;if(t>0)v=t}else{const us=units(r),out=[];for(let i=0;i<us.length;i++){const raw=String(nVs[i]||'').trim();if(!raw){out.push(null);continue}const mm=raw.replace(',','.').match(/-?\d+(\.\d+)?/),x=mm?parseFloat(mm[0]):NaN;if(!isFinite(x)){const el=document.querySelector('.tedit .nV[data-i="'+i+'"]');el&&el.focus();return}out.push(x)}
       if(out.some(x=>x!=null))v=us.length>1?out:out[0]}}
     if(v!=null){nl.val[id]=v;if(!nl.done.includes(id))nl.done.push(id)}else{delete nl.val[id];nl.done=nl.done.filter(x=>x!==id)}
-    nl.rest=false;logs[k]=nl;openT=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();render();save('log/'+k,nl);if(v!=null)maybeAskGap(sel);return}
-  const b=e.target.closest('[data-id]');if(!b)return;if(sel>today){$('status').textContent='루틴은 그날이 되면 체크할 수 있어요.';return}if((logs[key(sel)]||{}).rest){$('status').textContent='쉬는 날이에요. 루틴을 체크하려면 휴식 취소를 눌러 주세요.';return}const id=b.dataset.id,r=routines.find(x=>x.id===id);
+    if(!isPay(r))nl.rest=false;logs[k]=nl;openT=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();render();save('log/'+k,nl);if(v!=null)maybeAskGap(sel);return}
+  const b=e.target.closest('[data-id]');if(!b)return;const rp=routines.find(x=>x.id===b.dataset.id),ip=rp&&isPay(rp);if(sel>today){$('status').textContent='루틴은 그날이 되면 체크할 수 있어요.';return}if(!ip&&(logs[key(sel)]||{}).rest){$('status').textContent='쉬는 날이에요. 루틴을 체크하려면 휴식 취소를 눌러 주세요.';return}const id=b.dataset.id,r=routines.find(x=>x.id===id);
   if(r&&r.kind==='count'){const nl=cur(k),t=r.times||1,dec=!!e.target.closest('[data-dec]');let c=(nl.val[id]||0)+(dec?-1:1);if(c<0)c=0;if(c)nl.val[id]=c;else delete nl.val[id];nl.done=nl.done.filter(x=>x!==id);if(c>=t)nl.done.push(id);nl.rest=false;logs[k]=nl;render();save('log/'+k,nl);if(!dec&&c===t)maybeAskGap(sel);return}
-  if(r&&isRec(r)){if(openT===id)openT=null;else{openT=id;const t=cur(k).val[id];if(fmtOf(r)==='time'){tH=Math.floor((t||0)/60);tM=(t||0)%60}else nVs=units(r).map((u,i)=>{const x=at(t,i);return x!=null?String(x):''})}render();return}
+  if(r&&isRec(r)){if(openT===id)openT=null;else{openT=id;const t=cur(k).val[id];if(isPay(r))pE=peFrom(t);else if(fmtOf(r)==='time'){tH=Math.floor((t||0)/60);tM=(t||0)%60}else nVs=units(r).map((u,i)=>{const x=at(t,i);return x!=null?String(x):''})}render();return}
   const nl=cur(k),add=!nl.done.includes(id);nl.done=add?[...nl.done,id]:nl.done.filter(x=>x!==id);nl.rest=false;logs[k]=nl;render();save('log/'+k,nl);if(add)maybeAskGap(sel)});
 $('status').addEventListener('click',e=>{if(e.target.closest('#goToday')){sel=new Date(today);openT=null;render()}});
-$('restBtn').addEventListener('click',()=>{const k=key(sel),nl=cur(k);if(!nl.rest&&(nl.done.length||Object.keys(nl.val).length))return;nl.rest=!nl.rest;logs[k]=nl;render();save('log/'+k,nl)});
+$('restBtn').addEventListener('click',()=>{const k=key(sel),nl=cur(k),np=id=>{const x=routines.find(q=>q.id===id);return !(x&&isPay(x))};if(!nl.rest&&(nl.done.some(np)||Object.keys(nl.val).some(np)))return;nl.rest=!nl.rest;logs[k]=nl;render();save('log/'+k,nl)});
 $('todos').addEventListener('input',e=>{if(e.target.id==='eT'){eT=e.target.value;fit(e.target)}if(e.target.id==='eD')eD=e.target.value});
 $('todos').addEventListener('keydown',e=>{if(e.target.id==='eT'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.closest('.tedit2').querySelector('[data-ts2]').click()}});
 $('todos').addEventListener('click',e=>{const et=e.target.closest('[data-et]'),s2=e.target.closest('[data-ts2]'),c2=e.target.closest('[data-tc2]');
@@ -632,6 +732,11 @@ for(const box of [$('list'),$('todos')]){
 }
 $('kindSeg').addEventListener('click',e=>{const b=e.target.closest('[data-kind]');if(b){F.kind=b.dataset.kind;renderForm()}});
 $('fmtSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fmt]');if(b){F.fmt=b.dataset.fmt;renderForm()}});
+$('ptSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b){F.pt=b.dataset.pt;renderForm()}});
+$('taxSeg').addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(b){F.tx=b.dataset.tx;renderForm();if(F.tx==='etc')$('pTax').focus()}});
+$('pJh').addEventListener('click',()=>{F.jh=!F.jh;renderForm()});
+$('pPrev').addEventListener('click',()=>{F.pm=0;renderForm()});$('pNext').addEventListener('click',()=>{F.pm=1;renderForm()});
+$('pCal').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||b.disabled)return;const k=b.dataset.pk;F.work=F.work.includes(k)?F.work.filter(x=>x!==k):[...F.work,k];renderForm()});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b){F.mode=b.dataset.mode;renderForm()}});
 $('dtog').addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(!b)return;const x=+b.dataset.dd;F.days=F.days.includes(x)?F.days.filter(z=>z!==x):[...F.days,x];renderForm()});
 $('cstep').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){F.times=Math.min(30,Math.max(1,F.times+(+b.dataset.c)));renderForm()}});
@@ -641,7 +746,7 @@ $('rCancel').addEventListener('click',resetForm);
 function placeForm(){const f=$('rForm'),L=$('rlist');for(const x of L.querySelectorAll('.ritem.editing'))x.classList.remove('editing');
   if(F.id){const b=L.querySelector('[data-er="'+CSS.escape(F.id)+'"]'),it=b&&b.closest('.ritem');if(it){it.classList.add('editing');if(it.nextElementSibling!==f)it.after(f)}else if(L.firstElementChild!==f)L.prepend(f)}
   else if(f.parentNode!==$('newBody'))$('newBody').appendChild(f)}
-function showNew(on){$('newBody').hidden=!on;$('newBtn').setAttribute('aria-expanded',on)}
+function showNew(on){$('newBody').hidden=!on;$('newBtn').setAttribute('aria-expanded',on);fitSeg()}
 $('newBtn').addEventListener('click',()=>{const on=$('newBody').hidden;if(on&&F.id)endEdit();showNew(on)});
 // 새 루틴 칸이 열려 있을 때 다른 버튼을 누르면 닫혀요 (써 둔 내용은 남아 있어요)
 document.addEventListener('click',e=>{if($('newBody').hidden)return;const t=e.target.closest('button,summary,a,[data-id]');if(!t||t.id==='newBtn'||$('newBody').contains(t))return;showNew(false)},true);
@@ -667,23 +772,29 @@ $('rlist').addEventListener('click',e=>{
     $('rUnit').value=r.unit||'';
     F={id:r.id,kind:isRec(r)?'record':r.kind==='count'?'count':'check',times:r.times||6,fmt:fmtOf(r),mode:r.goal?'goal':'days',days:[...(r.days||[0,1,2,3,4,5,6])],goal:r.goal||3,order:r.order};
     $('rEm').value=r.emoji||'';$('rName').value=r.name||'';$('rMemo').value=r.memo||'';$('rStart').value=r.start||'';$('rEnd').value=r.end||'';$('fMsg').textContent='';
+    if(isPay(r)){const p=r.pay||{},t=+p.tax||0,tx=t===3.3?'3.3':t===8.8?'8.8':'etc';Object.assign(F,{pt:p.t||'h',tx,jh:!!p.jh,work:[...(r.work||[])],pm:0});$('pRate').value=p.rate||'';$('pTax').value=tx==='etc'?String(t):''}
     showNew(false);renderForm();const it=document.querySelector('#rlist [data-er="'+CSS.escape(eid)+'"]');if(it)it.closest('.ritem').scrollIntoView({behavior:'smooth',block:'start'})}});
 // 루틴 저장 (auto: 다른 곳을 눌러 수정이 끝날 때, 써 둔 그대로 저장해요)
-const FORM_KEYS=['name','emoji','memo','kind','days','order','times','fmt','unit','goal','start','end'];
+const FORM_KEYS=['name','emoji','memo','kind','days','order','times','fmt','unit','goal','start','end','pay','work'];
 const stable=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
 function saveForm(auto){
   const name=$('rName').value.trim(),start=$('rStart').value,end=$('rEnd').value;
   const bad=(m,el)=>{if(auto){resetForm();render();$('status').textContent='수정 내용에 빠진 칸이 있어서 반영하지 않았어요.'}else{$('fMsg').textContent=m;if(el)el.focus()}return false};
   if(!name)return bad('루틴 이름을 적어 주세요.');
   emFix();{const ev=$('rEm').value.trim();if(ev&&!(emSegs(ev).length===1&&isEm(ev)))return bad('이모지는 하나만 넣을 수 있어요.',$('rEm'))}
-  if(F.mode==='days'&&!F.days.length)return bad('요일을 하나 이상 골라 주세요.');
-  if(start&&end&&end<start)return bad('종료일이 시작일보다 빨라요.');
+  const pay=F.kind==='record'&&F.fmt==='pay';let rate=0,tax=0;
+  if(pay){rate=parseFloat(String($('pRate').value).replace(/[^\d.]/g,''));if(!(rate>0))return bad('급여 금액을 적어 주세요.',$('pRate'));
+    tax=F.tx==='etc'?parseFloat(String($('pTax').value).replace(/[^\d.]/g,'')):+F.tx;if(F.tx==='etc'&&!$('pTax').value.trim())tax=0;if(!(tax>=0&&tax<100))return bad('세금 비율을 확인해 주세요.',$('pTax'));
+    if(!F.work.length)return bad('일하는 날을 하나 이상 골라 주세요.')}
+  if(!pay&&F.mode==='days'&&!F.days.length)return bad('요일을 하나 이상 골라 주세요.');
+  if(!pay&&start&&end&&end<start)return bad('종료일이 시작일보다 빨라요.');
   const id=F.id||'r'+Date.now(),old=F.id?routines.find(r=>r.id===F.id):null;
   const o={name,emoji:$('rEm').value.trim()||'🌱',memo:$('rMemo').value.trim(),kind:F.kind,days:F.mode==='days'?[...F.days].sort():[0,1,2,3,4,5,6],order:F.order||Date.now()};
   if(F.kind==='count')o.times=F.times;
   if(F.kind==='record'){o.fmt=F.fmt;if(F.fmt==='num'){const u=$('rUnit').value.split(',').map(s=>s.trim()).filter(Boolean).join(', ');if(u)o.unit=u}}
   if(F.mode==='goal')o.goal=F.goal;
   o.start=start||(old||{}).start||key(today);if(o.start<EPOCH)o.start=EPOCH;if(end)o.end=end;
+  if(pay){o.fmt='pay';o.pay={t:F.pt,rate,tax,jh:!!F.jh};o.work=[...F.work].sort();o.days=[0,1,2,3,4,5,6];delete o.goal;o.start=o.work[0];o.end=o.work[o.work.length-1]}
   if(old)for(const k in old)if(k!=='id'&&!FORM_KEYS.includes(k)&&!(k in o))o[k]=old[k];
   const isNew=!F.id;
   if(old){const {id:_,...oo}=old;if(stable(oo)===stable(o)){resetForm();render();return true}}
@@ -751,6 +862,8 @@ function inkMid(el){const cs=getComputedStyle(el),f=fontOf(cs),txt=el.textConten
   const dpr=window.devicePixelRatio||1,top=el.getBoundingClientRect().top,bl=Math.floor(p.getBoundingClientRect().top*dpr+0.01)/dpr;p.remove();
   return (bl-top)+(ad[1]-ad[0])/2}
 function alignMust(){
+  // '새 루틴 만들기' 버튼, '루틴 편집'·'종료된 루틴' 제목 글자도 진한 부분 기준으로 위아래 가운데
+  try{for(const nb of [$('newBtn'),document.querySelector('#edit>summary'),document.querySelector('#endedBox>summary')]){if(!nb)continue;const t=nb.dataset.t||nb.textContent.trim();nb.dataset.t=t;const m=inkImg(getComputedStyle(nb),t);if(m){const s=document.createElement('span');s.className='sr';s.textContent=t;const im=new Image();im.src=m.src;im.alt='';im.width=m.w;im.height=m.h;im.style.display='block';nb.replaceChildren(s,im);nb.classList.add('img')}}}catch(_){}
   for(const e of document.querySelectorAll('#list .ck.tm:not(.img),#list .ck.wk:not(.img)')){const t=e.textContent;if(!t)continue;const m=inkImg(getComputedStyle(e),t);if(!m)continue;
     e.textContent='';const s=document.createElement('span');s.className='sr';s.textContent=t;const im=new Image();im.src=m.src;im.alt='';im.width=m.w;im.height=m.h;e.append(s,im);e.classList.add('img')}
   for(const b of document.querySelectorAll('#list .must')){const i=b.querySelector('i');if(!i)continue;
