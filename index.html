@@ -329,7 +329,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-i</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-j</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -644,16 +644,17 @@ function keepPos(el,fn){const t=el.getBoundingClientRect().top;fn();const d=el.g
 $('prevM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(-1)));
 // 1회성 안내: × 누르면 이 기기에서는 다시 안 떠요
 // 닫은 기록은 패스코드(계정)에 저장돼서, 같은 패스코드를 쓰는 다른 기기에서도 다시 안 떠요
-// 업데이트 안내 목록 (오래된 것 → 새것). 안 읽은 안내가 여러 개면 한 카드에 새것부터 모아서 보여 줘요
+// 업데이트 안내 목록 (오래된 것 → 새것, d = 그 기능이 나온 날). 안 읽은 안내가 여러 개면 한 카드에 새것부터 모아서 보여 줘요
+// 사용자가 처음 시작한 날보다 먼저 나온 기능은 원래 있던 거라서 안내하지 않아요
 const NOTICES=[
-  {id:'notice_1213r',items:['루틴과 할 일을 꾹 누르면 순서를 바꿀 수 있어요.','월간 기록과 주간 리포트에 화살표가 생겼어요. 지난달, 지난주 기록도 볼 수 있어요.']},
-  {id:'notice_1214d',items:['숫자 기록에 단위를 여러 개 넣을 수 있어요. 쉼표로 구분해 주세요. (예: cm, kg)','단위가 여러 개인 기록은 주간 리포트에서 한 그래프에 색을 나눠 보여 줘요.']},
-  {id:'notice_1215p',items:['한 사용자의 의견으로 급여 기록이 추가됐어요!\n근무도 루틴으로 관리하고 싶다면 \'기록해야 완료 → 급여\'에서 써 보세요.']},
+  {id:'notice_1213r',d:'2026-12-13',items:['루틴과 할 일을 꾹 누르면 순서를 바꿀 수 있어요.','월간 기록과 주간 리포트에 화살표가 생겼어요. 지난달, 지난주 기록도 볼 수 있어요.']},
+  {id:'notice_1214d',d:'2026-12-14',items:['숫자 기록에 단위를 여러 개 넣을 수 있어요. 쉼표로 구분해 주세요. (예: cm, kg)','단위가 여러 개인 기록은 주간 리포트에서 한 그래프에 색을 나눠 보여 줘요.']},
+  {id:'notice_1215p',d:'2026-12-15',items:['한 사용자의 의견으로 급여 기록이 추가됐어요!\n근무도 루틴으로 관리하고 싶다면 \'기록해야 완료 → 급여\'에서 써 보세요.']},
 ];
 const NK=NOTICES[NOTICES.length-1].id;let noticeSeen='';
 function seenIdx(){let s=-1;NOTICES.forEach((n,i)=>{let loc=false;try{loc=localStorage.getItem(n.id)==='1'}catch(_){}if(loc||noticeSeen===n.id)s=i});return s}
 function updNotice(){const s=seenIdx();if(s===NOTICES.length-1){try{localStorage.setItem(NK,'1')}catch(_){}}
-  const unread=NOTICES.slice(s+1).reverse();
+  const unread=NOTICES.slice(s+1).filter(n=>!n.d||n.d>=EPOCH).reverse();
   $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t).replace(/\n/g,'<br>')+'</li>').join('');
   $('notice').hidden=!(loaded&&code&&unread.length)}
 $('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(1)));
