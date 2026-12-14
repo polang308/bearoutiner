@@ -329,7 +329,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-d</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-h</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -576,19 +576,24 @@ function report(){
         ?`<div class="col"><span class="bars">${st.map(s=>{const x=s.v[i];return `<b style="height:${x!=null?Math.max(4,50*x/gmx+50*x/s.mx):0}%;background:${SB[s.ui%4]}"></b>`}).join('')}</span></div>`
         :(x=>`<div class="col"><span class="v">${x!=null?esc(short(r,x)):''}</span><b style="height:${x!=null?Math.max(4,x/st[0].mx*100):0}%"></b></div>`)(st[0].v[i])).join('')}</div>`;
     }else{
-      const st=ser.map(s=>{const last=[...s.v].reverse().find(x=>x!=null),first=s.v.find(x=>x!=null),plast=[...s.pv].reverse().find(x=>x!=null);
+      const st=ser.map(s=>{const first=s.v.find(x=>x!=null),plast=[...s.pv].reverse().find(x=>x!=null);
+        // 보고 있는 날까지의 기록 중 가장 최근 것과 그 바로 앞 기록을 비교해요 (지난주 기록까지 이어서). 바로 앞이 하루 전이면 '전날', 아니면 '지난 기록'
+        const si=ks.indexOf(key(sel)),seq=[...s.pv.map((x,i)=>[i-7,x]),...s.v.map((x,i)=>[i,x])].filter(([i,x])=>x!=null&&i<=(si<0?6:si)),L=seq[seq.length-1],P=seq[seq.length-2],
+          last=L?L[1]:null,prev=P?P[1]:null,pw=L&&P&&L[0]-P[0]===1?'전날':'지난 기록';
         const mn=Math.min(...s.has),mx=Math.max(...s.has),rg=mx-mn||1;
         const pts=s.v.map((x,i)=>x==null?null:{x:(i+.5)/7*100,y:s.has.length>1&&mx>mn?12+70*(x-mn)/rg:47,val:x}).filter(Boolean);
-        return {...s,last,first,plast,pts}});
+        return {...s,last,first,plast,prev,pw,pts}});
       // 단위가 여러 개면: 평균 크기는 같은 눈금으로(1은 50보다 아래), 오르내림은 단위마다 키워서 보여 줘요
       if(multi){const all=st.flatMap(s=>s.has);if(all.length){const gmin=Math.min(...all),gmax=Math.max(...all),lo=gmin>=0?0:gmin,span=(gmax-lo)||1;
         st.forEach(s=>{if(!s.has.length)return;const mean=s.has.reduce((x,y)=>x+y,0)/s.has.length,rg=Math.max(...s.has)-Math.min(...s.has),c=18+60*(mean-lo)/span;
           s.pts.forEach(p=>{p.y=Math.max(6,Math.min(90,c+(rg?20*(p.val-mean)/rg:0)))})})}}
       // 같은 날 다른 선의 점보다 아래에 있으면 숫자를 점 아래에 써서 안 겹치게 해요
       const below=(s,p)=>st.some(o=>o!==s&&o.pts.some(q=>q.x===p.x&&(q.y>p.y||(q.y===p.y&&o.ui<s.ui))));
-      const sub=s=>`${s.has.length>1?`이번 주 ${sign(s.last-s.first)}${esc(show(s.sr,Math.abs(s.last-s.first)))}`:''}${s.plast!=null?`${s.has.length>1?' · ':''}지난주 마지막보다 ${sign(s.last-s.plast)}${esc(show(s.sr,Math.abs(s.last-s.plast)))}`:''}`;
-      head=multi?st.filter(s=>s.has.length).map(s=>{const t=sub(s);return `<span class="lg">${dot(s)}<span class="bigm">${esc(show(s.sr,s.last))}</span>${t?`<span class="delta">${t}</span>`:''}</span>`}).join('')+`<span class="delta lgn">최근 기록</span>`
-        :(s=>s.has.length?`<span class="big">${esc(show(r,s.last))}</span><span class="delta">최근 기록${sub(s)?' · '+sub(s):''}</span>`:'')(st[0]);
+      // 큰 글씨: 가장 최근 기록이 바로 앞 기록보다 얼마나 늘었는지·줄었는지. 앞 기록이 없으면 그 기록 자체
+      const dif=s=>s.prev==null||s.last==null?null:s.last-s.prev,bigT=s=>{const d=dif(s);return d==null?show(s.sr,s.last):d===0?show(s.sr,0):sign(d)+show(s.sr,Math.abs(d))},
+        sub=s=>{const d=dif(s);return d==null?'첫 기록이에요':d===0?s.pw+'과 같아요':s.pw+'보다 '+(d>0?'늘었어요':'줄었어요')};
+      head=sel>today?'<span class="delta">아직 기록이 없어요</span>':multi?st.filter(s=>s.last!=null).map(s=>{const t=sub(s);return `<span class="lg">${dot(s)}<span class="bigm">${esc(bigT(s))}</span><span class="delta">${esc(t)}</span></span>`}).join('')
+        :(s=>s.last!=null?`<span class="big">${esc(bigT(s))}</span><span class="delta">${esc(sub(s))}</span>`:s.has.length?`<span class="delta">이날까지는 기록이 없어요</span>`:'')(st[0]);
       body=`<div class="tr"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${st.map(s=>`<polyline style="stroke:${SC[s.ui%4]}" points="${s.pts.map(p=>p.x+','+(100-p.y)).join(' ')}"/>`).join('')}</svg>${st.map(s=>s.pts.map(p=>`<i class="pt" style="left:${p.x}%;bottom:${p.y}%;border-color:${SC[s.ui%4]}"></i><span class="pl" style="left:${p.x}%;bottom:calc(${p.y}% ${below(s,p)?'- 26px':'+ 10px'})${multi?';color:'+SC[s.ui%4]:''}">${esc(short(s.sr,p.val))}</span>`).join('')).join('')}</div>`;
     }
     if(!hasAny){head=`<span class="delta">이번 주 기록이 아직 없어요</span>`}
