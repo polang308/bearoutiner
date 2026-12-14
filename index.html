@@ -107,6 +107,11 @@ h2{font-size:24px;margin-bottom:18px}
 .item .t{flex:1}
 .item .nm{font-family:Jua;font-size:19px;display:block}
 .item .memo{color:var(--sub);font-size:14px;display:block}
+.item .nm.nmf{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.must{position:relative;flex:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 9px;border:2px solid var(--pink);border-radius:99px;color:var(--pink);font-family:Jua,"Gowun Dodum",sans-serif;font-size:13px;line-height:18px}
+.must.img{border:0;padding:0;background:none}.must img{display:block}
+.must i{font-style:normal;display:block;line-height:18px}
+.must i.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:16px}
 .done .ck{background:var(--g);border-color:var(--g)}
 .ck.wk{width:auto;min-width:48px;border-radius:99px;padding:0 10px;font-family:Jua;font-size:16px;color:var(--ink)}
@@ -114,7 +119,9 @@ h2{font-size:24px;margin-bottom:18px}
 .done .ck.wk{color:#fff}
 .ck.tm{width:auto;border-radius:99px;padding:0 10px;font-family:Jua;font-size:16px;color:var(--sub)}
 .ck.tm,.ck.wk{line-height:1;padding-top:2px}
-/* 아이폰·사파리는 주아 글꼴이 살짝 위로 떠 보여서 조금 더 내려요 */html.wk .ck.tm,html.wk .ck.wk{padding-top:4px}
+/* 아이폰·사파리는 주아 글꼴이 살짝 위로 떠 보여서 조금 더 내려요 (글자를 그림으로 바꾼 뒤에는 필요 없어요) */html.wk .ck.tm,html.wk .ck.wk{padding-top:4px}
+.ck.img,html.wk .ck.img{padding-top:0}.ck.img img{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub);font-size:20px;line-height:1;margin-right:-6px}
 .mn:hover{background:var(--off)}
 .done .ck.tm{color:#fff}
@@ -289,7 +296,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-k</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.14-p</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -342,7 +349,7 @@ const active=(r,k)=>(!r.start||k>=r.start)&&(!r.end||k<=r.end);
 const sched=d=>{const k=key(d);if(k<EPOCH)return [];return routines.filter(r=>active(r,k)&&(r.goal||(r.days||[]).includes(d.getDay()))).sort((a,b)=>(a.order||0)-(b.order||0))};
 function info(d){
   const l=logs[key(d)]||{},dn=l.done||[],list=sched(d);
-  const counted=list.filter(r=>!r.goal||dn.includes(r.id)),n=counted.length,done=counted.filter(r=>dn.includes(r.id)).length;
+  const counted=list.filter(r=>!r.goal||dn.includes(r.id)||mustDo(r,d)),n=counted.length,done=counted.filter(r=>dn.includes(r.id)).length;
   const p=n?done/n:0;
   let c='';
   if(l.rest)c='rest';else if(n){if(p>=.6)c='g';else if(p>0)c='y';else if(d<today)c='r'}
@@ -351,6 +358,12 @@ function info(d){
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const weekKeys=d=>{const mon=addDays(d,-((d.getDay()+6)%7));return [0,1,2,3,4,5,6].map(i=>key(addDays(mon,i)))};
 const weekCount=(r,d)=>weekKeys(d).filter(k=>((logs[k]||{}).done||[]).includes(r.id)).length;
+// 주 N회: 루틴이 그 주에 며칠 있는지에 비례해 그 주 목표를 줄여요 (시작·끝나는 주). 7일 다 있으면 그대로
+const effGoal=(r,d)=>{if(!r.goal)return 0;const n=weekKeys(d).filter(k=>k>=EPOCH&&active(r,k)).length;return n>=7?r.goal:Math.min(n,Math.round(r.goal*n/7))};
+// 더 미루면 목표를 못 채우는 날부터는 그날 신호등에 꼭 들어가요 (남은 횟수 ≥ 남은 날)
+const mustDo=(r,d)=>{if(!r.goal)return false;const g=effGoal(r,d);if(g<=0)return false;const k0=key(d),ks=weekKeys(d).filter(k=>k>=EPOCH&&active(r,k));
+  const need=g-ks.filter(k=>k<k0&&((logs[k]||{}).done||[]).includes(r.id)).length;if(need<=0)return false;return need>=ks.filter(k=>k>=k0&&!(logs[k]||{}).rest).length};
+const goalShow=(r,d)=>Math.max(1,effGoal(r,d));
 const vals=o=>({...((o||{}).time||{}),...((o||{}).val||{})});
 const weekTime=(r,d)=>weekKeys(d).reduce((s,k)=>s+(vals(logs[k])[r.id]||0),0);
 const prevVal=(r,d)=>{for(let i=1;i<=180;i++){const v=vals(logs[key(addDays(d,-i))])[r.id];if(v!=null)return v}return null};
@@ -418,10 +431,10 @@ function render(){
     const extra=[];
     if(rec&&f==='time'){const wt=weekTime(r,sel);if(wt)extra.push('이번 주 합계 '+hm(wt))}
     if(rec&&f==='num'){const pv=prevVal(r,sel);if(pv!=null)extra.push('지난 기록 '+show(r,pv))}
-    if(r.goal&&rec)extra.push('이번 주 '+weekCount(r,sel)+'/'+r.goal+'회');
+    if(r.goal&&rec)extra.push('이번 주 '+weekCount(r,sel)+'/'+goalShow(r,sel)+'회');
     const memo=[r.memo,...extra].filter(Boolean).map(esc).join(' · ');
-    const right=rec?`<span class="ck tm">${tm[r.id]!=null?esc(show(r,tm[r.id])):'기록하기'}</span>`:r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():r.goal?(()=>{const wc=weekCount(r,sel);return `<span class="ck wk${wc>=r.goal?' full':''}">${wc}/${r.goal}</span>`})():r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():`<span class="ck">${on?'✓':''}</span>`;
-    let h=`<button type="button" class="item${on?' done':''}" data-id="${esc(r.id)}" aria-pressed="${on}"${rec?` aria-expanded="${openT===r.id}"`:''}><span class="em">${emo(r.emoji||'🌱',30)}</span><span class="t"><span class="nm">${esc(r.name)}</span>${memo?`<span class="memo">${memo}</span>`:''}</span>${right}</button>`;
+    const right=rec?`<span class="ck tm">${tm[r.id]!=null?esc(show(r,tm[r.id])):'기록하기'}</span>`:r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():r.goal?(()=>{const wc=weekCount(r,sel),g=goalShow(r,sel);return `<span class="ck wk${wc>=g?' full':''}">${wc}/${g}</span>`})():r.kind==='count'?(()=>{const c=tm[r.id]||0,t=r.times||1;return `${c?'<span class="mn" data-dec="1" role="button" aria-label="한 번 빼기">−</span>':''}<span class="ck wk${c>=t?' full':''}">${c}/${t}</span>`})():`<span class="ck">${on?'✓':''}</span>`;
+    let h=`<button type="button" class="item${on?' done':''}" data-id="${esc(r.id)}" aria-pressed="${on}"${rec?` aria-expanded="${openT===r.id}"`:''}><span class="em">${emo(r.emoji||'🌱',30)}</span><span class="t">${isT&&!on&&mustDo(r,sel)?`<span class="nm nmf"><span>${esc(r.name)}</span><span class="must"><i>오늘 꼭!</i></span></span>`:`<span class="nm">${esc(r.name)}</span>`}${memo?`<span class="memo">${memo}</span>`:''}</span>${right}</button>`;
     if(rec&&openT===r.id)h+=`<div class="tedit">${f==='time'?`<select id="tH" aria-label="시간">${opts(25,tH,'H')}</select><select id="tM" aria-label="분">${opts(60,tM,'M')}</select>`:units(r).map((u,i)=>`<span class="nvu"><input class="nV"${i?'':' id="nV"'} data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="${esc(u?u+' 기록':'기록할 숫자')}" value="${esc(nVs[i]||'')}">${u?`<span>${esc(u)}</span>`:''}</span>`).join('')}<button type="button" class="sv" data-ts="${esc(r.id)}">저장</button><button type="button" data-tc="${esc(r.id)}">지우기</button></div>`;
     return h}).join(''):(loaded&&!routines.length?`<div class="empty">아직 루틴이 없어요.<br>아래 새 루틴 만들기에서 직접 만들거나, 예시로 시작해 보세요.<div class="rowbtn" style="justify-content:center"><button type="button" data-starter>예시 루틴으로 시작하기</button></div></div>`:`<div class="empty">${pre(sel)?'기록은 '+md(EPOCH)+'부터 시작해요':loaded?'이날은 루틴이 없어요':'불러오는 중…'}</div>`);
   const rb=$('restBtn');rb.hidden=pre(sel)||sel>today;{const hd=(I.l.done||[]).length>0||Object.keys(vals(I.l)).length>0,h=$('restHint');rb.disabled=!I.rest&&hd;h.textContent=I.rest?'루틴을 체크하려면 휴식 취소를 눌러 주세요. 할 일은 쉬는 날에도 체크할 수 있어요.':hd?'체크한 루틴이 있는 날은 쉬어갈 수 없어요.':'';h.hidden=rb.hidden||!h.textContent;$('list').classList.toggle('resting',I.rest)}rb.classList.toggle('on',I.rest);rb.textContent=I.rest?'휴식 취소':(isT?'오늘은 쉬어갈래요':'이날은 쉬었어요');
@@ -451,7 +464,7 @@ function render(){
   const fm=$('rForm'),fae=document.activeElement,keep=fm.contains(fae)?[fae,fae.selectionStart,fae.selectionEnd]:null;if($('rlist').contains(fm))$('newBody').appendChild(fm);
   $('rlist').innerHTML=(act.length?act.map(row).join(''):'<p style="color:var(--sub)">진행 중인 루틴이 없어요.</p>')+
     `<details class="ended" id="endedBox"${endedOpen?' open':''}><summary>종료된 루틴 ${ended.length}개</summary>${endedOpen?`<p class="eh">${ended.length?'종료일을 늘리거나 지우면 다시 진행 중으로 돌아와요.':'종료일이 지난 루틴이 여기에 모여요. 아직 없어요.'}</p>${ended.map(row).join('')}`:''}</details>`;
-  report();renderForm();if(keep&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{if(keep[1]!=null)keep[0].setSelectionRange(keep[1],keep[2])}catch(_){}}queueSum();
+  report();renderForm();alignMust();if(keep&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{if(keep[1]!=null)keep[0].setSelectionRange(keep[1],keep[2])}catch(_){}}queueSum();
 }
 
 const aggOf=r=>(r.aggs&&r.aggs[r.unit||''])||r.agg||(fmtOf(r)==='time'?'sum':/kg|㎏|키로|lb|%|cm|bpm|℃|°|체중|몸무게|체지방|근육|허리|혈압|기분|컨디션/i.test((r.unit||'')+' '+r.name)?'trend':'sum');
@@ -502,7 +515,7 @@ function report(){
     return `<div class="rc"><div class="rh"><span class="nm">${esc(r.emoji||'🌱')} ${esc(r.name)}</span>${sw}</div><div class="rs${multi?' multi':''}">${head}</div>${hasAny?body+xl:''}</div>`}).join('');
   const rows=chks.map(r=>{
     const doneN=ks.filter(k=>((logs[k]||{}).done||[]).includes(r.id)).length;
-    const tgt=r.goal||ds.filter((d,i)=>ks[i]>=EPOCH&&active(r,ks[i])&&(r.days||[]).includes(d.getDay())).length;
+    const tgt=r.goal?goalShow(r,sel):ds.filter((d,i)=>ks[i]>=EPOCH&&active(r,ks[i])&&(r.days||[]).includes(d.getDay())).length;
     return `<div class="cr"><span class="cn">${esc(r.emoji||'🌱')} ${esc(r.name)}</span><span class="bw"><i style="width:${tgt?Math.min(100,doneN/tgt*100):0}%"></i></span><span class="cv">${doneN}/${tgt}${r.goal?'회':'일'}</span></div>`}).join('');
   $('rep').innerHTML=(cards||'')+(rows?`<div class="rc"><div class="rh"><span class="nm">체크 루틴</span></div>${rows}</div>`:'')||'<div class="empty">이번 주에 진행한 루틴이 없어요</div>';
 }
@@ -699,12 +712,53 @@ function buildSummary(){
     const rs=I.list.map(r=>{const on=dn.includes(r.id);let s='';
       if(r.kind==='count'){const c=vv[r.id]||0,t=r.times||1;s=c+'/'+t}
       else if(isRec(r)){s=vv[r.id]!=null?show(r,vv[r.id]):'기록하기'}
-      else if(r.goal){s=weekCount(r,d)+'/'+r.goal}
+      else if(r.goal){s=weekCount(r,d)+'/'+goalShow(r,d)}
       return {e:r.emoji||'🌱',n:String(r.name||'').slice(0,24),s,d:on}});
     const ts=todos.filter(t=>tdate(t)===k).sort((a,b)=>(a.order||0)-(b.order||0)).slice(0,12).map(t=>({n:String(t.text||'').slice(0,24),d:!!t.done}));
     days[k]={c:I.c,rest:!!I.rest,done:I.done,n:I.n,r:rs.slice(0,12),t:ts}}
   let out=JSON.stringify({v:1,at:Date.now(),days});if(out.length>8000){const k0=Object.keys(days)[0];out=JSON.stringify({v:1,at:Date.now(),days:k0?{[k0]:days[k0]}:{}})}return out}
 function queueSum(){try{if(!code||!loaded)return}catch(_){return}clearTimeout(sumTimer);sumTimer=setTimeout(()=>{try{const s=buildSummary(),cmp=s.replace(/"at":\d+,/,'');if(cmp===lastSum)return;lastSum=cmp;call('putSummary',code,s).catch(()=>{lastSum=''})}catch(e){}},1500)}
+// 글자 위아래 가운데 맞추기: 기기마다 글꼴의 위아래 여백이 달라서 CSS만으로는 1~2px씩 어긋나요.
+// 그래서 글자를 그 기기에서 직접 그림으로 그리고(화면보다 3배 촘촘하게), 눈에 진하게 보이는 부분이 정가운데 오게 잘라서 써요.
+const SC=()=>Math.min(12,Math.max(1,Math.round(window.devicePixelRatio||1))*3);
+const fontOf=cs=>cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+function inkScan(f,fs,col,txt,S){const W=Math.ceil((fs*txt.length*1.3+10)*S),H=Math.ceil(fs*3*S),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.scale(S,S);c.font=f;c.fillStyle=col;c.textBaseline='alphabetic';const by=fs*2;c.fillText(txt,4,by);const d=c.getImageData(0,0,W,H).data;
+  let t=H,bo=-1,l=W,r=-1,st=H,sb=-1,sl=W,sr=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const al=d[(y*W+x)*4+3];if(al>8){if(y<t)t=y;if(y>bo)bo=y;if(x<l)l=x;if(x>r)r=x}if(al>=128){if(y<st)st=y;if(y>sb)sb=y;if(x<sl)sl=x;if(x>sr)sr=x}}
+  if(bo<0)return null;if(sb<0){st=t;sb=bo;sl=l;sr=r}return {cv,W,H,t,bo,l,r,st,sb,sl,sr,by:by*S}}
+// 글자만 (테두리는 CSS): 진한 잉크가 정가운데 오게 위아래·좌우 여백을 맞춘 투명 그림
+const inkImgC={};
+function inkImg(cs,txt){const S=SC(),f=fontOf(cs),col=cs.color,k=f+'|'+col+'|'+S+'|'+txt;if(inkImgC[k])return inkImgC[k];
+  try{const fs=parseFloat(cs.fontSize)||16,q=inkScan(f,fs,col,txt,S);if(!q)return null;
+    const cy=(q.st+q.sb+1)/2,hh=Math.max(cy-q.t,q.bo+1-cy),y0=Math.floor(cy-hh),y1=Math.ceil(cy+hh),cx=(q.sl+q.sr+1)/2,hw=Math.max(cx-q.l,q.r+1-cx),x0=Math.floor(cx-hw),x1=Math.ceil(cx+hw);
+    const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;o.getContext('2d').drawImage(q.cv,x0,y0,o.width,o.height,0,0,o.width,o.height);
+    return inkImgC[k]={src:o.toDataURL(),w:o.width/S,h:o.height/S}}catch(_){return null}}
+// '오늘 꼭!': 테두리와 글자를 한 장으로
+const mustImg={};
+function mustSrc(cs,txt){const S=SC(),f=fontOf(cs),col=cs.color,k=f+'|'+col+'|'+S+'|'+txt;if(mustImg[k])return mustImg[k];
+  try{const fs=parseFloat(cs.fontSize)||13,q=inkScan(f,fs,col,txt,S);if(!q)return null;
+    const BH=22,BW=2,PAD=9,th=q.sb-q.st+1,ph=BH*S+((BH*S-th)%2),tw=q.r-q.l+1,pw=tw+2*(PAD+BW)*S,o=document.createElement('canvas');o.width=pw;o.height=ph;const g=o.getContext('2d');
+    g.strokeStyle=col;g.lineWidth=BW*S;const in2=BW*S/2,rr=(ph-BW*S)/2;g.beginPath();
+    g.moveTo(in2+rr,in2);g.lineTo(pw-in2-rr,in2);g.arc(pw-in2-rr,ph/2,rr,-Math.PI/2,Math.PI/2);g.lineTo(in2+rr,ph-in2);g.arc(in2+rr,ph/2,rr,Math.PI/2,Math.PI*1.5);g.closePath();g.stroke();
+    const dy=Math.round(ph/2-(q.st+q.sb+1)/2),dx=Math.round((pw-tw)/2);g.drawImage(q.cv,q.l,0,tw,q.H,dx,dy,tw,q.H);
+    return mustImg[k]={src:o.toDataURL(),w:pw/S,h:ph/S}}catch(_){return null}}
+// 루틴 이름 글자의 진한 부분 가운데가 이름 줄 위에서 어디인지 (글자 기준선은 화면 픽셀에 맞춰 내림)
+const nameInk={};
+function inkMid(el){const cs=getComputedStyle(el),f=fontOf(cs),txt=el.textContent,k=f+'|'+txt;let ad=nameInk[k];
+  if(!ad){try{const S=SC(),fs=parseFloat(cs.fontSize)||19,q=inkScan(f,fs,'#000',txt,S);if(!q)return null;ad=nameInk[k]=[(q.by-q.st)/S,(q.sb+1-q.by)/S]}catch(_){return null}}
+  const p=document.createElement('b');p.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';el.appendChild(p);
+  const dpr=window.devicePixelRatio||1,top=el.getBoundingClientRect().top,bl=Math.floor(p.getBoundingClientRect().top*dpr+0.01)/dpr;p.remove();
+  return (bl-top)+(ad[1]-ad[0])/2}
+function alignMust(){
+  for(const e of document.querySelectorAll('#list .ck.tm:not(.img),#list .ck.wk:not(.img)')){const t=e.textContent;if(!t)continue;const m=inkImg(getComputedStyle(e),t);if(!m)continue;
+    e.textContent='';const s=document.createElement('span');s.className='sr';s.textContent=t;const im=new Image();im.src=m.src;im.alt='';im.width=m.w;im.height=m.h;e.append(s,im);e.classList.add('img')}
+  for(const b of document.querySelectorAll('#list .must')){const i=b.querySelector('i');if(!i)continue;
+    if(!b.classList.contains('img')){const m=mustSrc(getComputedStyle(i),i.textContent);if(m){const im=new Image();im.src=m.src;im.alt='';im.width=m.w;im.height=m.h;i.classList.add('sr');b.classList.add('img');b.appendChild(im)}}
+    // 오늘 꼭! 칸 가운데를 루틴 이름 글자 가운데에 맞춰요 (이름이 한 줄일 때)
+    const nm=b.previousElementSibling;b.style.transform='';if(!nm||nm.getClientRects().length!==1)continue;const mid=inkMid(nm);if(mid==null)continue;
+    const sh=Math.round((mid-nm.getBoundingClientRect().height/2)*6)/6;if(sh)b.style.transform='translateY('+sh+'px)'}}
+try{document.fonts&&document.fonts.ready.then(()=>{for(const o of [mustImg,inkImgC,nameInk])for(const k in o)delete o[k];render()})}catch(_){}
 const KEY='routine_passcode';
 let code='',pending=0;
 const ls={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
