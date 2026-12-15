@@ -12,7 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="preload" href="./Jua.woff" as="font" type="font/woff" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffdf5,#17140f);--ink:light-dark(#2b2418,#f3ecdc);--sub:light-dark(#76695a,#b8ac93);--sun:light-dark(#ffd84d,#4a3d0c);--card:light-dark(#ffffff,#221e16);--line:light-dark(#efe5cc,#383024);--pink:#ff6f87;--g:#2fa866;--y:#f2b200;--r:#e5484d;--rest:#8f8a80;--off:light-dark(#eee6d2,#3a3428)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,6 +35,8 @@ main>div>section.wrap{max-width:none;padding-inline:0}
 @media (hover:hover){button:hover:not(:disabled){filter:brightness(.95)}.item:hover{border-color:var(--sub)}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 주아 글꼴은 구글 대신 앱 폴더의 Jua.woff에서 읽어요 (글꼴이 늦게 와서 다른 글꼴로 그려지는 문제 방지) */
+@font-face{font-family:Jua;src:url("./Jua.woff") format("woff");font-display:block}
 @font-face{font-family:"Flag Emoji";src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.10/dist/TwemojiCountryFlags.woff2") format("woff2"),url("https://cdn.jsdelivr.net/npm/twemoji-colr-font@0.0.4/twemoji.woff2") format("woff2");unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;font-display:swap}
 html.win body{font-family:"Flag Emoji","Gowun Dodum",system-ui,sans-serif}
 html.win h1,html.win h2,html.win .jua,html.win summary{font-family:"Flag Emoji",Jua,"Gowun Dodum",sans-serif}
@@ -329,7 +332,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-k</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-m</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -840,10 +843,15 @@ function queueSum(){try{if(!code||!loaded)return}catch(_){return}clearTimeout(su
 const SC=()=>Math.min(12,Math.max(1,Math.round(window.devicePixelRatio||1))*3);
 const fontOf=cs=>cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
 // 글꼴(주아)이 아직 안 받아졌으면 그리지 않고 기다렸다가, 받아지면 다시 그려요 (안 그러면 기본 글꼴로 그려져요)
-let fontWait=null;const fontTried=new Set();
+let fontWait=null,fontProbe=null,fontRetry=0;const fontTried=new Set();
 function fontReady(f,txt){try{if(!document.fonts)return true;
-  // 주아 글꼴 정보(구글 폰트)가 아직 안 붙었으면 '받을 글꼴 없음'으로 착각해서 기본 글꼴로 그려요. 붙을 때까지 기다려요
-  if(/Jua/.test(f)){let has=false;document.fonts.forEach(ff=>{if(/Jua/.test(ff.family))has=true});if(!has)return false}
+  // 주아: 캔버스가 실제로 주아로 그리는지 직접 재 봐요. 주아로 그린 폭과 고정폭 글꼴로 그린 폭이 같으면 아직 주아가 없는 거예요
+  if(/Jua/.test(f)){const px=(f.match(/([\d.]+)px/)||[0,20])[1],c=fontProbe||(fontProbe=document.createElement('canvas').getContext('2d'));
+    c.font=px+'px Jua, monospace';const a=c.measureText(txt).width;c.font=px+'px monospace';const b=c.measureText(txt).width;
+    if(Math.abs(a-b)>.5)return true;
+    if(!fontWait&&fontRetry<40){fontRetry++;fontWait=true;const go=()=>{fontWait=null;for(const o of [mustImg,inkImgC,nameInk])for(const k in o)delete o[k];render()};
+      document.fonts.load(px+'px Jua',txt).catch(()=>{}).then(()=>setTimeout(go,300))}
+    return false}
   if(fontTried.has(f)||document.fonts.check(f,txt))return true;if(!fontWait)fontWait=document.fonts.load(f,txt).then(()=>{fontWait=null;fontTried.add(f);for(const o of [mustImg,inkImgC,nameInk])for(const k in o)delete o[k];render()},()=>{fontWait=null;fontTried.add(f);render()});return false}catch(_){return true}}
 function inkScan(f,fs,col,txt,S){if(!fontReady(f,txt))return null;const W=Math.ceil((fs*txt.length*1.3+10)*S),H=Math.ceil(fs*3*S),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   c.scale(S,S);c.font=f;c.fillStyle=col;c.textBaseline='alphabetic';const by=fs*2;c.fillText(txt,4,by);const d=c.getImageData(0,0,W,H).data;
@@ -883,6 +891,7 @@ function alignMust(){
     // 오늘 꼭! 칸 가운데를 루틴 이름 글자 가운데에 맞춰요 (이름이 한 줄일 때)
     const nm=b.previousElementSibling;b.style.transform='';if(!nm||nm.getClientRects().length!==1)continue;const mid=inkMid(nm);if(mid==null)continue;
     const sh=Math.round((mid-nm.getBoundingClientRect().height/2)*6)/6;if(sh)b.style.transform='translateY('+sh+'px)'}}
+try{document.fonts&&document.fonts.load('20px Jua','가')}catch(_){}
 try{if(document.fonts){const clr=()=>{for(const o of [mustImg,inkImgC,nameInk])for(const k in o)delete o[k];render()};document.fonts.ready.then(clr);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',clr)}}catch(_){}
 const KEY='routine_passcode';
 let code='',pending=0;
