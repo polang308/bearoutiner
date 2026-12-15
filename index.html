@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script>
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="./Jua.woff" as="font" type="font/woff" crossorigin>
@@ -71,9 +72,15 @@ h1{font-size:clamp(32px,8vw,48px)}
 .notice ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
 .notice p{margin:10px 0 0;font-family:Jua,"Gowun Dodum",sans-serif;font-size:17px}
 .notice .x{position:absolute;top:6px;right:6px;width:40px;min-height:40px;padding:0;background:transparent;font-size:22px;color:var(--sub)}
-.noticeWrap{padding:0 16px}
+.noticeWrap{padding:0 16px}.notice.imp{border-color:#4f8ef7}.notice.imp h3{color:#4f8ef7}.notice.imp+.notice{margin-top:12px}.notice.imp b{font-weight:700}
 </style>
-<div class="noticeWrap"><div class="notice" id="notice" role="status" hidden><button type="button" class="x" id="noticeX" aria-label="안내 닫기">×</button>
+<div class="noticeWrap"><div class="notice imp" id="appNotice" role="status" hidden><button type="button" class="x" id="appNoticeX" aria-label="안내 닫기">×</button>
+<h3>📱 갤럭시에서 앱처럼 쓰기</h3>
+<ul><li>홈 화면 아이콘을 누르면 인터넷 창으로 열리나요? 그 아이콘을 지우고 아래처럼 다시 추가해 주세요.</li>
+<li><b>크롬</b>: 오른쪽 위 ⋮ → 홈 화면에 추가 → <b>설치</b><br>('바로가기 만들기'가 아니라 꼭 '설치'를 눌러 주세요.)</li>
+<li><b>삼성 인터넷</b>: 아래 ≡ → 현재 페이지 추가 → <b>홈 화면</b></li>
+<li>이렇게 추가하면 인터넷 창을 거치지 않고 앱처럼 바로 열려요.</li></ul></div>
+<div class="notice" id="notice" role="status" hidden><button type="button" class="x" id="noticeX" aria-label="안내 닫기">×</button>
 <h3>새로 바뀐 점</h3>
 <ul id="noticeList"></ul>
 <p>오늘 하루도 화이팅!</p></div></div>
@@ -332,7 +339,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-m</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-o</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -656,10 +663,15 @@ const NOTICES=[
 ];
 const NK=NOTICES[NOTICES.length-1].id;let noticeSeen='';
 function seenIdx(){let s=-1;NOTICES.forEach((n,i)=>{let loc=false;try{loc=localStorage.getItem(n.id)==='1'}catch(_){}if(loc||noticeSeen===n.id)s=i});return s}
+// 갤럭시(안드로이드 폰·패드)에서 인터넷 창으로 열었을 때만 '앱으로 설치' 중요 안내를 맨 위에 보여 줘요. 앱으로 연 상태면 안 떠요
+const isDroid=/Android|SamsungBrowser/i.test(navigator.userAgent)||((navigator.userAgentData||{}).platform==='Android');
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(_){return false}};
+function updAppNotice(){let seen=false;try{seen=localStorage.getItem('notice_app_droid')==='1'}catch(_){}$('appNotice').hidden=!(loaded&&code&&isDroid&&!isApp()&&!seen)}
+$('appNoticeX').addEventListener('click',()=>{$('appNotice').hidden=true;try{localStorage.setItem('notice_app_droid','1')}catch(_){}});
 function updNotice(){const s=seenIdx();if(s===NOTICES.length-1){try{localStorage.setItem(NK,'1')}catch(_){}}
   const unread=NOTICES.slice(s+1).filter(n=>!n.d||n.d>=EPOCH).reverse();
   $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t).replace(/\n/g,'<br>')+'</li>').join('');
-  $('notice').hidden=!(loaded&&code&&unread.length)}
+  $('notice').hidden=!(loaded&&code&&unread.length);updAppNotice()}
 $('noticeX').addEventListener('click',()=>{$('notice').hidden=true;try{localStorage.setItem(NK,'1')}catch(_){}if(noticeSeen!==NK){noticeSeen=NK;save('meta/notice',{seen:NK})}});$('nextM').addEventListener('click',e=>keepPos(e.currentTarget,()=>goMonth(1)));
 // 주간 리포트 화살표 (눌러도 리포트가 접히지 않아요)
 for(const [id,d] of [['prevR',-7],['nextR',7]])$(id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();keepPos(e.currentTarget,()=>{sel=addDays(sel,d);if(sel<E0)sel=new Date(E0);openT=null;render()})});
@@ -768,7 +780,12 @@ $('rEm').addEventListener('focus',()=>{$('emHint').hidden=false});$('rEm').addEv
 const emSegs=v=>{try{return[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(v)].map(x=>x.segment)}catch(_){return Array.from(v)}};
 const isEm=g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(g);
 function emFix(){const el=$('rEm'),v=el.value;if(!v)return;const em=emSegs(v).filter(isEm),last=em.length?em[em.length-1]:'';if(v!==last){el.value=last;$('fMsg').textContent=last?'':'이모지만 넣을 수 있어요.'}else if($('fMsg').textContent==='이모지만 넣을 수 있어요.')$('fMsg').textContent=''}
-$('rEm').addEventListener('input',e=>{if(e.isComposing)return;emFix()});$('rEm').addEventListener('compositionend',()=>setTimeout(emFix,0));
+// 이모지 칸: 글자가 아예 써지지 않게 해요. 영어·숫자 같은 글자는 입력 전에 막고, 한글처럼 조합 중인 글자는 바로 지워요 (갤럭시 키보드 대응)
+{const el=$('rEm');let good='';const okNow=v=>!v||emSegs(v).every(isEm);
+  el.addEventListener('beforeinput',e=>{if(e.data&&!/Composition/.test(e.inputType||'')&&!okNow(e.data)){e.preventDefault();$('fMsg').textContent='이모지만 넣을 수 있어요.'}});
+  el.addEventListener('input',e=>{if(!okNow(el.value)){const keep=good;el.blur();el.value=keep;setTimeout(()=>{el.value=keep;el.focus();$('fMsg').textContent='이모지만 넣을 수 있어요.'},0);return}emFix();good=el.value});
+  el.addEventListener('compositionend',()=>setTimeout(()=>{if(!okNow(el.value))el.value=good;emFix();good=el.value},0));
+  el.addEventListener('focus',()=>{good=okNow(el.value)?el.value:''})}
 $('rlist').addEventListener('toggle',e=>{if(e.target.id==='endedBox'&&endedOpen!==e.target.open){endedOpen=e.target.open;if(F.id)endEdit();else render()}},true);
 $('edit').addEventListener('toggle',()=>{if(!$('edit').open){const w=endedOpen;endedOpen=false;if(F.id)endEdit();else if(w)render()}});
 $('rep').addEventListener('click',e=>{const b=e.target.closest('[data-agg]');if(!b)return;const r=routines.find(x=>x.id===b.dataset.agg);if(!r)return;
@@ -916,7 +933,7 @@ $('gForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('gIn
   try{await call('login',v);code=v;ls.set(v);$('gate').hidden=true;$('gIn').value='';pull()}
   catch(err){const m=String(err&&err.message||err);$('gMsg').textContent=m.includes('NOURL')?'연결 주소가 설정되지 않았어요. config.js를 확인해 주세요.':/AUTH/.test(m)?'패스코드가 맞지 않아요. 다시 확인해 주세요.':'연결하지 못했어요. 인터넷 연결을 확인해 주세요.'}
   $('gBtn').disabled=false});
-$('logout').addEventListener('click',()=>{ls.set('');code='';ckey=null;curRk='';routines=[];todos=[];logs={};loaded=false;render();showGate('')});
+$('logout').addEventListener('click',()=>{ls.set('');code='';ckey=null;curRk='';routines=[];todos=[];logs={};loaded=false;$('appNotice').hidden=true;render();showGate('')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 setInterval(()=>{if(document.visibilityState==='visible')pull()},60000);
 const dayCheck=()=>{const n=new Date();n.setHours(0,0,0,0);if(n>today){const wasT=same(sel,today);today=n;if(wasT)sel=new Date(today);render()}};
@@ -937,7 +954,7 @@ $('resetBtn').addEventListener('click',()=>{$('resetDlg').hidden=false;$('resetN
 $('resetNo').addEventListener('click',()=>{$('resetDlg').hidden=true});
 $('resetYes').addEventListener('click',async()=>{const b=$('resetYes');b.disabled=true;b.textContent='초기화 중…';
   try{await Promise.all(Object.values(q));await call('reset',code);
-    ls.set('');code='';ckey=null;curRk='';routines=[];todos=[];logs={};loaded=false;sel=new Date(today);setEpoch(key(today));
+    ls.set('');code='';ckey=null;curRk='';routines=[];todos=[];logs={};loaded=false;$('appNotice').hidden=true;sel=new Date(today);setEpoch(key(today));
     $('resetDlg').hidden=true;$('edit').open=false;showNew(false);resetForm();render();showGate('초기화했어요. 패스코드를 다시 입력하면 오늘부터 새로 시작해요.')}
   catch(e){$('resetDlg').hidden=true;$('status').textContent='초기화하지 못했어요. 인터넷 연결을 확인해 주세요.'}
   b.disabled=false;b.textContent='초기화'});
