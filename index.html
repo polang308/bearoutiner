@@ -77,7 +77,7 @@ h1{font-size:clamp(32px,8vw,48px)}
 <div class="noticeWrap"><div class="notice imp" id="appNotice" role="status" hidden><button type="button" class="x" id="appNoticeX" aria-label="안내 닫기">×</button>
 <h3>📱 갤럭시에서 앱처럼 쓰기</h3>
 <ul><li>홈 화면 아이콘을 누르면 인터넷 창으로 열리나요? 그 아이콘을 지우고 아래처럼 다시 추가해 주세요.</li>
-<li><b>크롬</b>: 오른쪽 위 ⋮ → 홈 화면에 추가 → <b>설치</b><br>('바로가기 만들기'가 아니라 꼭 '설치'를 눌러 주세요.)</li>
+<li><b>크롬</b>: 주소창 옆 ⋮ (화면 위나 아래에 있어요) → 홈 화면에 추가 → <b>설치</b> (또는 '앱 설치')<br>('바로가기 만들기'가 아니라 꼭 '설치'를 눌러 주세요.)</li>
 <li><b>삼성 인터넷</b>: 아래 ≡ → 현재 페이지 추가 → <b>홈 화면</b></li>
 <li>이렇게 추가하면 인터넷 창을 거치지 않고 앱처럼 바로 열려요.</li></ul></div>
 <div class="notice" id="notice" role="status" hidden><button type="button" class="x" id="noticeX" aria-label="안내 닫기">×</button>
@@ -107,6 +107,8 @@ section.wrap~section.wrap{margin-top:28px}
 h2{font-size:24px;margin-bottom:18px}
 .list{display:grid;gap:10px}
 #list .item,#todos .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* 꾹 눌러 순서 바꾸기 때문에 칸 글자 선택을 막아 뒀는데, 그 안의 입력칸까지 막히면 아이폰에서 커서(|)가 안 보여요. 입력칸은 다시 풀어 줘요 */
+#list .item input,#list .item textarea,#todos .item input,#todos .item textarea,.tedit input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .item.lift{position:relative;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.18);border-color:var(--pink);transition:box-shadow .15s}
 .sorting .item:not(.lift){transition:transform .15s}
 .item{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;width:100%;text-align:start;min-height:72px}
@@ -298,7 +300,7 @@ html.wk #newBtn{padding-top:4px}#newBtn.img,html.wk #newBtn.img{padding-top:0;pa
 .pe .pr.tw{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto 28px;gap:6px}.pe .pr.tb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 28px;gap:6px}
 .pe .pa2{width:120px}
 .pe .pv{font-size:15px}.pe .pv b{font-family:Jua;font-weight:400;font-size:19px}
-footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
+.appPop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}.appPop .notice{margin:0;width:100%;max-width:420px;padding:16px 18px;max-height:85vh;overflow:auto}.appPop .popClose{display:block;margin:14px auto 0;min-height:40px;padding:0 22px;border-radius:99px;background:#4f8ef7;color:#fff;border:0;font-size:15px}#appHow{background:transparent;border:0;padding:0;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;min-height:36px;margin-top:6px;cursor:pointer}.footLinks{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}#appHowWrap{display:inline-flex;align-items:center}.footLinks #logout,.footLinks #appHow{margin-top:0;padding:0 8px}footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 </style>
 <section class="wrap"><button type="button" id="newBtn" aria-expanded="false">＋ 새 루틴 만들기</button><div id="newBody" hidden>
 <form id="rForm">
@@ -339,7 +341,12 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:10px 16px 40px}
 <div id="rlist"></div>
 <div class="resetZone"><button type="button" id="expBtn" class="small">내보내기</button> <button type="button" id="impBtn" class="small">가져오기</button> <button type="button" id="resetBtn" class="small">루틴 초기화</button></div>
 </details></section>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><button type="button" id="logout">이 기기에서 패스코드 지우기</button><br><span style="opacity:.6">앱 버전 12.15-o</span></footer>
+<div class="appPop" id="appPop" hidden><div class="notice imp" role="dialog" aria-modal="true" aria-label="앱으로 설치하는 법"><h3>📱 갤럭시에서 앱처럼 쓰기</h3>
+<ul><li>홈 화면 아이콘을 누르면 인터넷 창으로 열리나요? 그 아이콘을 지우고 아래처럼 다시 추가해 주세요.</li>
+<li><b>크롬</b>: 주소창 옆 ⋮ (화면 위나 아래에 있어요) → 홈 화면에 추가 → <b>설치</b> (또는 '앱 설치')<br>('바로가기 만들기'가 아니라 꼭 '설치'를 눌러 주세요.)</li>
+<li><b>삼성 인터넷</b>: 아래 ≡ → 현재 페이지 추가 → <b>홈 화면</b></li>
+<li>이렇게 추가하면 인터넷 창을 거치지 않고 앱처럼 바로 열려요.</li></ul><button type="button" class="popClose" id="appPopClose">닫기</button></div></div>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><span class="footLinks"><button type="button" id="logout">이 기기에서 패스코드 지우기</button><span id="appHowWrap" hidden><span aria-hidden="true">·</span><button type="button" id="appHow">📱 앱으로 설치하는 법</button></span></span><br><span style="opacity:.6">앱 버전 12.17-b</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -668,6 +675,12 @@ const isDroid=/Android|SamsungBrowser/i.test(navigator.userAgent)||((navigator.u
 const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(_){return false}};
 function updAppNotice(){let seen=false;try{seen=localStorage.getItem('notice_app_droid')==='1'}catch(_){}$('appNotice').hidden=!(loaded&&code&&isDroid&&!isApp()&&!seen)}
 $('appNoticeX').addEventListener('click',()=>{$('appNotice').hidden=true;try{localStorage.setItem('notice_app_droid','1')}catch(_){}});
+// 맨 아래 '앱으로 설치하는 법'을 누르면 갤럭시 안내를 팝업으로 띄워요 (스크롤 위치는 그대로)
+{const pop=$('appPop'),open=()=>{pop.hidden=false},close=()=>{pop.hidden=true};
+  $('appHow').addEventListener('click',open);$('appPopClose').addEventListener('click',close);
+  pop.addEventListener('click',e=>{if(e.target===pop)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)close()})}
+{const w=$('appHowWrap');w.hidden=!(isDroid&&!isApp())}
+
 function updNotice(){const s=seenIdx();if(s===NOTICES.length-1){try{localStorage.setItem(NK,'1')}catch(_){}}
   const unread=NOTICES.slice(s+1).filter(n=>!n.d||n.d>=EPOCH).reverse();
   $('noticeList').innerHTML=unread.flatMap(n=>n.items).map(t=>'<li>'+esc(t).replace(/\n/g,'<br>')+'</li>').join('');
