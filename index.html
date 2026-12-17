@@ -106,7 +106,7 @@ section.wrap~section.wrap{margin-top:28px}
 @media (min-width:1000px){.colR{margin-top:0}}
 h2{font-size:24px;margin-bottom:18px}
 .list{display:grid;gap:10px}
-#list .item,#todos .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#list .item,#todos .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 /* 꾹 눌러 순서 바꾸기 때문에 칸 글자 선택을 막아 뒀는데, 그 안의 입력칸까지 막히면 아이폰에서 커서(|)가 안 보여요. 입력칸은 다시 풀어 줘요 */
 #list .item input,#list .item textarea,#todos .item input,#todos .item textarea,.tedit input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .item.lift{position:relative;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.18);border-color:var(--pink);transition:box-shadow .15s}
@@ -280,7 +280,7 @@ html.wk #newBtn{padding-top:4px}#newBtn.img,html.wk #newBtn.img{padding-top:0;pa
 .pri{background:var(--ink);color:var(--bg);flex:1}
 .msg{color:var(--r);font-size:14px;min-height:0}
 #rDel{background:transparent;color:var(--r);border:1px solid var(--r);flex:none;padding:0 14px}#rDel.arm{background:var(--r);color:#fff}.msg:empty{display:none}
-[hidden]{display:none!important}
+[hidden]{display:none!important}@keyframes lpop{0%{transform:scale(1)}35%{transform:scale(1.15)}100%{transform:scale(1)}}.light.pop{animation:lpop .5s ease-out}#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.18)}#toast.on{opacity:1;transform:translate(-50%,0)}
 /* 급여 기록 */
 .tg{min-height:34px;padding:0 12px;border-radius:99px;font-size:14px;background:var(--off);color:var(--sub);border:0;opacity:.7;flex:none}
 .tg[aria-pressed=true]{background:var(--pink);color:#fff;opacity:1;font-weight:700}
@@ -346,7 +346,7 @@ html.wk #newBtn{padding-top:4px}#newBtn.img,html.wk #newBtn.img{padding-top:0;pa
 <li><b>크롬</b>: 주소창 옆 ⋮ (화면 위나 아래에 있어요) → 홈 화면에 추가 → <b>설치</b> (또는 '앱 설치')<br>('바로가기 만들기'가 아니라 꼭 '설치'를 눌러 주세요.)</li>
 <li><b>삼성 인터넷</b>: 아래 ≡ → 현재 페이지 추가 → <b>홈 화면</b></li>
 <li>이렇게 추가하면 인터넷 창을 거치지 않고 앱처럼 바로 열려요.</li></ul><button type="button" class="popClose" id="appPopClose">닫기</button></div></div>
-<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><span class="footLinks"><button type="button" id="logout">이 기기에서 패스코드 지우기</button><span id="appHowWrap" hidden><span aria-hidden="true">·</span><button type="button" id="appHow">📱 앱으로 설치하는 법</button></span></span><br><span style="opacity:.6">앱 버전 12.17-b</span></footer>
+<footer>60% 이상 하면 초록불, 조금이라도 하면 노란불이에요. 쉬는 날은 회색불로 남아요. 주 N회 루틴은 이번 주 횟수만 세고, 안 한 날에도 불이 깎이지 않아요.<br>같은 패스코드를 입력한 기기끼리 기록이 이어져요.<br><span class="footLinks"><button type="button" id="logout">이 기기에서 패스코드 지우기</button><span id="appHowWrap" hidden><span aria-hidden="true">·</span><button type="button" id="appHow">📱 앱으로 설치하는 법</button></span></span><br><span style="opacity:.6">앱 버전 12.17-g</span></footer>
 
 <style>
 #gate{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center;padding:24px}
@@ -493,6 +493,24 @@ function save(path,data){
 }
 const opts=(n,v,suf)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${pad(i)}${suf}</option>`).join('');
 
+// 초록불 축하: 오늘 신호등이 내가 체크해서 초록불이 되는 순간, 그날 처음 한 번만 신호등 세 색 색종이가 펑 터져요
+// 기기마다 하루 한 번 (이 기기에 '오늘 축하함'을 적어 둬요)
+const celeSeen={},celeDone={};let celeArm=0;
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#list,.tedit'))celeArm=Date.now()},true);
+function celeCheck(k,c){if(!loaded)return;if(!(k in celeSeen)){celeSeen[k]=c;return}const prev=celeSeen[k];celeSeen[k]=c;
+  if(c!=='g'||prev==='g'||k!==key(today)||Date.now()-celeArm>15000||celeDone[k])return;celeDone[k]=1;try{if(localStorage.getItem('cele_day')===k)return;localStorage.setItem('cele_day',k)}catch(_){}confetti()}
+function confetti(){const L=$('light');L.classList.remove('pop');void L.offsetWidth;L.classList.add('pop');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';document.body.appendChild(cv);
+  const g=cv.getContext('2d');g.scale(dpr,dpr);// 지금 보고 있는 화면 맨 위에서 아래로 쏟아져요 (아래로 스크롤해서 체크해도 보이게)
+  const cols=['#2fa866','#2fa866','#f2b200','#e5484d','#fffdf5'],P=[];
+  const N=Math.round(Math.min(200,Math.max(110,W/2.5)));
+  for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:-10-Math.random()*H*.35,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.5,s:4+Math.random()*4,c:cols[i%cols.length],sq:Math.random()<.4,rot:Math.random()*6,vr:(Math.random()-.5)*.3,ph:Math.random()*6});
+  let t=0;const T=Math.round(110+H/9);(function f(){t++;g.clearRect(0,0,W,H);
+    for(const p of P){p.vy=Math.min(p.vy+.08,7);p.x+=p.vx+Math.sin(t/12+p.ph)*.8;p.y+=p.vy;p.rot+=p.vr;g.globalAlpha=Math.max(0,Math.min(1,(T-t)/30));g.fillStyle=p.c;
+      if(p.sq){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);g.restore()}else{g.beginPath();g.arc(p.x,p.y,p.s/2,0,7);g.fill()}}
+    if(t<T)requestAnimationFrame(f);else cv.remove()})()}
 function render(){
   if(drag)return;
   const I=info(sel),isT=same(sel,today);
@@ -501,6 +519,7 @@ function render(){
   const L=$('light');L.classList.toggle('rest',I.rest);
   for(const i of L.children)i.classList.toggle('on',!I.rest&&i.classList.contains(I.c));
   L.setAttribute('aria-label','신호등: '+({g:'초록불',y:'노란불',r:'빨간불',rest:'회색불 (쉬는 날)'}[I.c]||'꺼짐'));
+  celeCheck(key(sel),I.rest?'rest':I.c);
   $('barFill').style.width=(I.rest?0:Math.round(I.p*100))+'%';
   let st;
   if(!loaded)st='불러오는 중…';
@@ -733,7 +752,9 @@ let drag=null,dragSkipClick=false;
 function dragStart(box,el,y){
   if(box.querySelector('.tedit,.tedit2'))return;
   const items=[...box.children].filter(x=>x.classList.contains('item'));if(items.length<2)return;
-  drag={box,el,y0:y,top0:el.offsetTop,moved:false};el.classList.add('lift');box.classList.add('sorting');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  drag={box,el,y0:y,top0:el.offsetTop,moved:false};el.classList.add('lift');
+  // 안전장치: 꾹 누르기가 켜졌는데 2.5초 동안 전혀 안 움직이면(손을 뗐는데 신호를 놓친 경우 등) 저절로 풀어요
+  {const d=drag;setTimeout(()=>{if(drag===d&&!d.moved)dragEnd()},2500)}box.classList.add('sorting');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
 }
 function dragMove(y){if(!drag)return;const {box,el}=drag;drag.moved=true;
   const items=[...box.children].filter(x=>x.classList.contains('item')&&x!==el);
@@ -756,10 +777,15 @@ for(const box of [$('list'),$('todos')]){
     timer=setTimeout(()=>{timer=null;const cur=[...box.children].find(c=>c.classList.contains('item')&&kOf(c)===k);if(cur)dragStart(box,cur,sy)},450)};
   const move=(x,y,e)=>{if(timer&&Math.hypot(x-sx,y-sy)>8){clearTimeout(timer);timer=null}if(drag&&drag.box===box){if(e.cancelable)e.preventDefault();dragMove(y)}};
   const end=()=>{clearTimeout(timer);timer=null;if(drag&&drag.box===box)dragEnd()};
-  box.addEventListener('touchstart',e=>{if(e.touches.length===1)begin(e.target,e.touches[0].pageX,e.touches[0].pageY)},{passive:true});
+  // 아이폰은 손가락으로 누른 뒤에 가짜 마우스 누름을 한 번 더 보내요. 그걸 진짜로 받으면, 두 번 톡톡 눌렀을 때 손을 뗐는데도 꾹 누르기(순서 바꾸기)가 켜져 버려요. 그래서 터치 직후 마우스 신호는 무시해요
+  let lastTouch=0;const tEnd=()=>{lastTouch=Date.now();end()};
+  // 누르고 있는 사이에 화면이 새로 그려지면(체크 저장 등) 손을 뗀 신호가 사라진 칸으로 가 버려요. 그래서 누른 칸 자체에도 '뗐다' 신호를 달아 둬요
+  box.addEventListener('touchstart',e=>{lastTouch=Date.now();const tg=e.target;if(tg&&tg.addEventListener){tg.addEventListener('touchend',tEnd,{once:true});tg.addEventListener('touchcancel',tEnd,{once:true})}
+    if(e.touches.length===1)begin(tg,e.touches[0].pageX,e.touches[0].pageY);else end()},{passive:true});
   box.addEventListener('touchmove',e=>move(e.touches[0].pageX,e.touches[0].pageY,e),{passive:false});
-  box.addEventListener('touchend',end);box.addEventListener('touchcancel',end);
-  box.addEventListener('mousedown',e=>{if(e.button===0)begin(e.target,e.pageX,e.pageY)});
+  box.addEventListener('touchend',tEnd);box.addEventListener('touchcancel',tEnd);document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
+  box.addEventListener('mousedown',e=>{if(e.button===0&&Date.now()-lastTouch>1000)begin(e.target,e.pageX,e.pageY)});
+  addEventListener('blur',end);document.addEventListener('visibilitychange',end);
   document.addEventListener('mousemove',e=>move(e.pageX,e.pageY,e));document.addEventListener('mouseup',end);
   box.addEventListener('click',e=>{if(dragSkipClick){e.stopPropagation();e.preventDefault()}},true);
   box.addEventListener('contextmenu',e=>{if(drag||timer)e.preventDefault()});
@@ -784,7 +810,7 @@ function showNew(on){$('newBody').hidden=!on;$('newBtn').setAttribute('aria-expa
 $('newBtn').addEventListener('click',()=>{const on=$('newBody').hidden;if(on&&F.id)endEdit();showNew(on)});
 // 새 루틴 칸이 열려 있을 때 다른 버튼을 누르면 닫혀요 (써 둔 내용은 남아 있어요)
 document.addEventListener('click',e=>{if($('newBody').hidden)return;const t=e.target.closest('button,summary,a,[data-id]');if(!t||t.id==='newBtn'||$('newBody').contains(t))return;showNew(false)},true);
-$('rDel').addEventListener('click',()=>{if(!F.id)return;if(!F.delArm){F.delArm=true;renderForm();return}const id=F.id;routines=routines.filter(r=>r.id!==id);resetForm();render();save('routines/'+id,null);$('status').textContent='루틴을 삭제했어요.'});
+$('rDel').addEventListener('click',()=>{if(!F.id)return;if(!F.delArm){F.delArm=true;renderForm();return}const id=F.id;routines=routines.filter(r=>r.id!==id);resetForm();render();save('routines/'+id,null);$('status').textContent='루틴을 삭제했어요.';toast('삭제되었어요.')});
 // 주간 리포트: 처음엔 펼친 상태. 접거나 펴면 그 기기에서 기억해요
 {let o=true;try{o=localStorage.getItem('repOpen2')!=='0'}catch(_){}$('repBox').open=o}
 $('repBox').addEventListener('toggle',()=>{try{localStorage.setItem('repOpen2',$('repBox').open?'1':'0')}catch(_){}});
@@ -816,6 +842,9 @@ $('rlist').addEventListener('click',e=>{
 // 루틴 저장 (auto: 다른 곳을 눌러 수정이 끝날 때, 써 둔 그대로 저장해요)
 const FORM_KEYS=['name','emoji','memo','kind','days','order','times','fmt','unit','goal','start','end','pay','work'];
 const stable=o=>JSON.stringify(Object.keys(o).sort().reduce((a,k)=>(a[k]=o[k],a),{}));
+// 잠깐 떴다 사라지는 알림 (예: 루틴이 만들어졌어요.)
+let toastT=0;function toast(m){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
+  el.textContent=m;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
 function saveForm(auto){
   const name=$('rName').value.trim(),start=$('rStart').value,end=$('rEnd').value;
   const bad=(m,el)=>{if(auto){resetForm();render();$('status').textContent='수정 내용에 빠진 칸이 있어서 반영하지 않았어요.'}else{$('fMsg').textContent=m;if(el)el.focus()}return false};
@@ -838,7 +867,7 @@ function saveForm(auto){
   const isNew=!F.id;
   if(old){const {id:_,...oo}=old;if(stable(oo)===stable(o)){resetForm();render();return true}}
   routines=routines.filter(r=>r.id!==id).concat([{id,...o}]);
-  resetForm();render();save('routines/'+id,o);if(isNew)maybeAskGap(today);
+  resetForm();render();save('routines/'+id,o);toast(isNew?'루틴이 만들어졌어요.':'수정했어요.');if(isNew)maybeAskGap(today);
   if(auto)$('status').textContent='수정한 내용을 저장했어요.';
   return true}
 $('rForm').addEventListener('submit',e=>{e.preventDefault();saveForm(false)});
